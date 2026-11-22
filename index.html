@@ -707,6 +707,34 @@ function buildPatterns(){
       cue:{e:'🧑‍🤝‍🧑 '+s.e, tk:[W('一起','yìqǐ'),st(s)], en:'together'}, frame:[W('我們','wǒmen'),W('一起','yìqǐ'),W('去','qù'),'_',C,W('好不好','hǎo bù hǎo'),Q],
       a:[W('我們','wǒmen'),W('一起','yìqǐ'),W('去','qù'),st(s),C,W('好不好','hǎo bù hǎo'),Q], aen:`Let's go ${ing(s.en)} together, OK?`});
   });
+  // 課本、作業本裡的邀請說法：好嗎？／要不要一起來？／教我好不好？／約時間地點
+  {const WM=W('我們','wǒmen'), YQ=W('一起','yìqǐ'), QU=W('去','qù'), HM=W('好嗎','hǎo ma'), HBH=W('好不好','hǎo bù hǎo'), WO=W('我','wǒ'), NI=W('你','nǐ'), SAT=W('星期六','xīngqīliù');
+  const add=(id,q,qen,e,tk,en,frame,a,aen)=>inv.items.push({id:'inv-'+id,q,qen,cue:{e,tk,en},frame,a,aen});
+  add('lanqiu', [W('邀請','yāoqǐng'),W('朋友','péngyou'),YQ,st(SP.lanqiu),X], 'Invite your friend to play basketball together!',
+    '🧑‍🤝‍🧑 🏀', [YQ,st(SP.lanqiu),HM], 'together… OK?', [WM,YQ,QU,'_',C,'_',Q],
+    [WM,YQ,QU,st(SP.lanqiu),C,HM,Q], "Let's go play basketball together, OK?");
+  add('paobu', [W('邀請','yāoqǐng'),W('朋友','péngyou'),YQ,st(SP.paobu),X], 'Invite your friend to go running together!',
+    '🧑‍🤝‍🧑 🏃', [YQ,st(SP.paobu),HM], 'together… OK?', [WM,YQ,QU,'_',C,'_',Q],
+    [WM,YQ,QU,st(SP.paobu),C,HM,Q], "Let's go running together, OK?");
+  add('yaobuyao', [W('星期六','xīngqīliù'),W('你','nǐ'),W('要去','yào qù'),st(SP.ganlan),C,W('邀請','yāoqǐng'),W('朋友','péngyou'),W('一起來','yìqǐ lái'),X], 'You are playing football on Saturday. Ask your friend to come along!',
+    '📅 6 🏈 🙋', [W('要不要','yào bú yào'),W('一起來','yìqǐ lái')], 'Do you want to come along?', [WO,SAT,W('要','yào'),QU,st(SP.ganlan),C,NI,'_','_',Q],
+    [WO,SAT,W('要','yào'),QU,st(SP.ganlan),C,NI,W('要不要','yào bú yào'),W('一起來','yìqǐ lái'),Q], "I'm going to play football on Saturday. Do you want to come along?");
+  add('pashan', [W('邀請','yāoqǐng'),W('朋友','péngyou'),W('跟','gēn'),W('你','nǐ'),YQ,st(SP.pashan),X], 'Ask your friend to go hiking with you!',
+    '🙋 🧑 ⛰️', [W('要不要','yào bú yào'),W('跟','gēn'),WO,YQ], 'Do you want to … with me?', [NI,'_',W('跟','gēn'),WO,YQ,QU,'_',Q],
+    [NI,W('要不要','yào bú yào'),W('跟','gēn'),WO,YQ,QU,st(SP.pashan),Q], 'Do you want to go hiking with me?');
+  add('jiao', [W('你','nǐ'),W('不會','bú huì'),st(SP.youyong),C,W('請','qǐng'),W('朋友','péngyou'),W('教','jiāo'),W('你','nǐ'),X], "You can't swim. Ask your friend to teach you!",
+    '🙋 ❓ 🏊', [W('教','jiāo'),WO,HBH], 'teach me, OK?', [NI,'_',WO,'_',HBH,Q],
+    [NI,W('教','jiāo'),WO,st(SP.youyong),HBH,Q], 'Will you teach me to swim, OK?');
+  add('jiaohuan', [W('你','nǐ'),W('會','huì'),st(SP.youyong),C,W('朋友','péngyou'),W('會','huì'),st(SP.wangqiu),D,W('互相','hùxiāng'),W('教','jiāo'),X], 'You can swim and your friend can play tennis. Offer to teach each other!',
+    '🏊 🔁 🎾', [WO,W('教','jiāo'),NI,C,NI,W('教','jiāo'),WO], 'I teach you, you teach me', [WO,W('教','jiāo'),NI,'_',C,NI,W('教','jiāo'),WO,'_',D],
+    [WO,W('教','jiāo'),NI,st(SP.youyong),C,NI,W('教','jiāo'),WO,st(SP.wangqiu),D], "I'll teach you to swim, and you teach me to play tennis.");
+  add('jian', [W('約','yuē'),W('朋友','péngyou'),W('星期六','xīngqīliù'),W('上午','shàngwǔ'),W('九點','jiǔ diǎn'),W('見面','jiànmiàn'),X], 'Plan to meet your friend at 9 a.m. on Saturday!',
+    '📅 6 🕘 🏫', [SAT,W('上午','shàngwǔ'),W('九點','jiǔ diǎn'),W('見','jiàn')], '9 a.m. Saturday, see you', [WM,SAT,'_',W('在','zài'),W('台北美國學校','Táiběi Měiguó Xuéxiào'),W('見','jiàn'),C,'_',Q],
+    [WM,SAT,W('上午','shàngwǔ'),W('九點','jiǔ diǎn'),W('在','zài'),W('台北美國學校','Táiběi Měiguó Xuéxiào'),W('見','jiàn'),C,HBH,Q], "Let's meet at Taipei American School at 9 a.m. on Saturday, OK?");
+  add('xiawu', [W('朋友','péngyou'),W('約','yuē'),W('你','nǐ'),W('星期六','xīngqīliù'),W('打','dǎ'),W('橄欖球','gǎnlǎnqiú'),C,W('可是','kěshì'),W('你','nǐ'),W('上午','shàngwǔ'),W('要','yào'),W('上','shàng'),W('游泳課','yóuyǒng kè'),D], 'Your friend invites you on Saturday, but you have a swimming class in the morning. Suggest the afternoon!',
+    '🏈 ✅ 🏊 ⏰', [W('我很想去','wǒ hěn xiǎng qù'),C,W('可是','kěshì'),W('…',''),W('下午','xiàwǔ'),HM,Q], 'I really want to go, but… afternoon OK?', [W('我很想去','wǒ hěn xiǎng qù'),C,W('可是','kěshì'),WO,SAT,W('要','yào'),W('上','shàng'),W('游泳課','yóuyǒng kè'),D,'_',Q],
+    [W('我很想去','wǒ hěn xiǎng qù'),C,W('可是','kěshì'),WO,SAT,W('要','yào'),W('上','shàng'),W('游泳課','yóuyǒng kè'),D,W('下午','xiàwǔ'),HM,Q], "I really want to go, but I have a swimming class on Saturday. Is the afternoon OK?");
+  }
   P.push(inv);
 
   // ❼ 都 (L2)：10 題。🖼️ 看圖說句子（pic）＋ 🔗 用「都」把兩個句子合成一句（merge）
