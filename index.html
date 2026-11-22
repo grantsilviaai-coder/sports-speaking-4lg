@@ -751,12 +751,19 @@ function buildPatterns(){
     0,0, [W('老師','lǎoshī'),HE,W('同學們','tóngxuémen'),DOU,W('很','hěn'),XH,st(SP.pashan),D], 'The teacher and the classmates all really like hiking.', [W('老師','lǎoshī'),HE,W('同學們','tóngxuémen'),'_','_',D]);
   P.push(dou);
 
-  // ❽ 一樣 (L2)
+  // ❽ 一樣 (L2)：課本句型 ❷「A 和 B 一樣＋形容詞」6 句（課本、作業本的例子）
   const yy = {id:'yiyang', name:'❽ 一樣 (L2)', items:[]};
-  [['哥哥','gēge','my older brother','高','gāo','tall','🙋📏👦'],['他','tā','him','厲害','lìhai','awesome','🙋💪👦']].forEach(([h,p,en,ah,ap,aen,e],i)=>{
+  [ // [id, 句首（A 和 B 前面的詞）, A, B, 形容詞, 英文, 圖示, 英文翻譯]
+    ['0', [], [W('我','wǒ')], [W('哥哥','gēge')], W('高','gāo'), 'tall', '🙋📏👦', 'My older brother and I are equally tall.'],
+    ['1', [], [W('我','wǒ')], [W('他','tā')], W('厲害','lìhai'), 'awesome', '🙋💪👦', 'He and I are equally awesome.'],
+    ['2', [], [W('小美','Xiǎoměi')], [W('小花','Xiǎohuā')], W('漂亮','piàoliang'), 'pretty', '👧✨👧', 'Xiaomei and Xiaohua are equally pretty.'],
+    ['3', [], [W('爸爸','bàba')], [W('弟弟','dìdi')], W('瘦','shòu'), 'thin', '👨📏👦', 'Dad and my younger brother are equally thin.'],
+    ['4', [], [W('籃球','lánqiú')], [W('排球','páiqiú')], W('圓','yuán'), 'round', '🏀⚪🏐', 'A basketball and a volleyball are both round.'],
+    ['5', [W('我','wǒ'),W('希望','xīwàng')], [W('我','wǒ')], [W('科比','Kēbǐ')], W('厲害','lìhai'), 'awesome', '🙋🏀⭐', 'I hope I can be as awesome as Kobe.']
+  ].forEach(([i,pre,A,B,adj,en,e,aen])=>{
     yy.items.push({id:'yy-'+i, q:[W('用','yòng'),W('「一樣」','「yíyàng」'),W('說一說','shuō yì shuō'),X], qen:'Say it with 一樣 (the same).',
-      cue:{e, tk:[W(ah,ap)], en:aen}, frame:[W('我','wǒ'),W('和','hé'),W(h,p),'_',D],
-      a:[W('我','wǒ'),W('和','hé'),W(h,p),W('一樣','yíyàng'),W(ah,ap),D], aen:`I am as ${aen} as ${en}.`});
+      cue:{e, tk:[adj], en}, frame:[...pre,...A,W('和','hé'),...B,'_',D],
+      a:[...pre,...A,W('和','hé'),...B,W('一樣','yíyàng'),adj,D], aen});
   });
   P.push(yy);
   return P;
