@@ -114,6 +114,11 @@ input,select{font:inherit}
 .sw{appearance:none;width:52px;height:30px;border-radius:999px;background:#cbd5e1;position:relative;cursor:pointer;transition:.2s;flex:none}
 .sw::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .sw:checked{background:#22c55e}.sw:checked::after{left:25px}
+.unitbar{display:flex;gap:10px;margin:14px 0 4px}
+.unitbtn{flex:1;display:flex;align-items:center;gap:10px;border:3px solid var(--line);background:#fff;border-radius:18px;padding:10px 16px;font-size:20px;opacity:.6;transition:.15s}
+.unitbtn .ue{font-size:30px}.unitbtn .en{font-size:14px}
+.unitbtn.on{opacity:1;border-color:#f59e0b;background:#fffbeb;box-shadow:0 4px 0 #fcd34d}
+.unitbtn.u-q3.on{border-color:#ef4444;background:#fef2f2;box-shadow:0 4px 0 #fca5a5}
 .tiles{display:flex;gap:12px;margin-top:14px;flex-wrap:wrap}
 .tile{position:relative;width:118px;height:118px;border-radius:22px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 5px 0 rgba(0,0,0,.15);text-align:center;line-height:1.15}
 .tile:active{transform:translateY(3px);box-shadow:none}
@@ -272,6 +277,7 @@ body.no-py .pyline{visibility:hidden}
 .sthead{display:flex;gap:12px;align-items:center}.sthead b{font-size:21px}.stico{font-size:40px}
 .l8{background:linear-gradient(135deg,#b45309,#f59e0b)}
 .scn-visit{background:linear-gradient(135deg,#0369a1,#38bdf8)}.scn-club{background:linear-gradient(135deg,#15803d,#4ade80)}.scn-reporter{background:linear-gradient(135deg,#7c2d12,#f97316)}
+.scn-q3order{background:linear-gradient(135deg,#b91c1c,#f87171)}.scn-q3market{background:linear-gradient(135deg,#7e22ce,#c084fc)}.scn-q3reporter{background:linear-gradient(135deg,#a16207,#facc15)}
 .scstory{border:3px solid #fcd34d}
 .scgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
 @media (max-width:700px){.scgrid{grid-template-columns:1fr}}
@@ -546,10 +552,13 @@ tr.click:hover{background:#fffaf0}
 <div class="toast hidden" id="toast"></div>
 
 <script>
+let UNIT='q2';                                   // 'q2' 運動｜'q3' 餐廳（首頁上方切換）
+const UP=()=>UNIT==='q3'?'q3-':'';              // Q3 題目代號前綴（題號是用順序編的關卡）
+const uk=()=>UNIT==='q3'?'_q3':'';               // Q3 存在這台電腦的資料另外存
 /* ============================================================
    DATA — 依據 4LG 第一課〈運動〉、第二課〈運動員〉
    ============================================================ */
-const SPORTS = [
+let SPORTS = [
   {id:'lanqiu',   hz:'打籃球',     py:'dǎ lánqiú',      en:'play basketball',  e:'🏀', v:['打','dǎ'], kw:['籃球','藍球']},
   {id:'gaoerfu',  hz:'打高爾夫球', py:"dǎ gāo'ěrfūqiú", en:'play golf',        e:'⛳', v:['打','dǎ'], kw:['高爾夫']},
   {id:'ganlan',   hz:'打橄欖球',   py:'dǎ gǎnlǎnqiú',   en:'play American football', e:'🏈', v:['打','dǎ'], kw:['橄欖球','美式足球']},
@@ -570,7 +579,7 @@ const SPORTS = [
   {id:'tiaogao',  hz:'跳高',       py:'tiàogāo',        en:'do the high jump', e:'🏅', v:['跳','tiào'], kw:['跳高']},
   {id:'pashan',   hz:'爬山',       py:'páshān',         en:'go hiking',        e:'⛰️', v:['爬','pá'], kw:['爬山']}
 ];
-const SP = Object.fromEntries(SPORTS.map(s=>[s.id,s]));
+let SP = Object.fromEntries(SPORTS.map(s=>[s.id,s]));
 
 const FEEL = [
   {id:'juede',  hz:'覺得',   py:'juéde',     en:'to feel / to think', e:'🤔'},
@@ -604,7 +613,7 @@ const REACT = [
   {id:'yuanlai',hz:'原來如此',   py:'yuánlái rúcǐ',    en:'I see! / So that’s why.', e:'💡'},
   {id:'taihao', hz:'太好了',     py:'tài hǎo le',      en:'Great!',                 e:'🎉'}
 ];
-const VOCAB_SETS = [
+let VOCAB_SETS = [
   {id:'sports', name:'運動 Sports', items:SPORTS},
   {id:'react',  name:'回應 Responses', items:REACT},
   {id:'feel',   name:'感覺 Feelings', items:FEEL},
@@ -796,10 +805,10 @@ function buildPatterns(){
   P.push(yy);
   return P;
 }
-const PATTERNS = buildPatterns();
+let PATTERNS = buildPatterns();
 
 /* ---------- Level 4 topics ---------- */
-const TOPICS = [
+let TOPICS = [
   {id:'sport', name:'我最喜歡的運動 (L1)', e:'🏀', en:'My favorite sport',
    frames:[
      {tk:[W('我','wǒ'),W('最','zuì'),W('喜歡','xǐhuan'),'_',D], en:'I like ___ the most.', re:/喜歡/},
@@ -822,7 +831,7 @@ const TOPICS = [
    P('漢字|pinyin 漢字|pinyin ，') : tokens separated by spaces; a token without "|" is punctuation. */
 function P(str){ return str.trim().split(/\s+/).map(t=>{ const i=t.indexOf('|'); return i<0 ? W(t,t) : W(t.slice(0,i), t.slice(i+1).replace(/_/g,' ')); }); }
 
-const L5 = [
+let L5 = [
  { id:'A', name:'籃球比賽', e:'🏀', kind:'短文 Story', en:'The Basketball Game',
    words:[
      ['比賽','bǐsài','competition, game','🏆'],['緊張','jǐnzhāng','nervous','😰'],['對手','duìshǒu','opponent','🆚'],
@@ -1423,11 +1432,12 @@ function l1Ids(){ return VOCAB_SETS.flatMap(s=>s.items.map(i=>'L1-'+s.id+'-'+i.i
 function l2Ids(){ return PATTERNS.flatMap(p=>p.items.map(i=>'L2-'+i.id)) }
 
 function viewHome(){
-  const a=countLevel('L1',l1Ids()), b=countLevel('L2',l2Ids()), c=countLevel('L3',DIALOG.map((_,i)=>'L3-'+i)), d=countLevel('L4',TOPICS.map(t=>'L4-'+t.id)), e5=countLevel('L5',l5Ids());
+  const a=countLevel('L1',l1Ids()), b=countLevel('L2',l2Ids()), c=countLevel('L3',DIALOG.map((_,i)=>'L3-'+UP()+i)), d=countLevel('L4',TOPICS.map(t=>'L4-'+t.id)), e5=countLevel('L5',l5Ids());
   app.innerHTML = `
     <div class="hello">${esc(dispName(state.user.name))}，你好！👋</div>
     <div class="en">Choose a level. 選一個關卡開始練習！</div>
     ${REMOTE?'':'<div class="warn" style="margin-top:12px">💾 目前成績和錄音只存在這台電腦。 <span class="en">Results are saved on this device only.</span></div>'}
+    <div class="unitbar">${Object.entries(UNIT_L).map(([k,u])=>`<button class="unitbtn u-${k} ${k===UNIT?'on':''}" data-unit="${k}"><span class="ue">${u.icon}</span><b>${esc(u.name)}</b><span class="en">${esc(u.nameEn)}</span></button>`).join('')}</div>
     <div class="tiles">
       <button class="tile t-mic" id="tMic"><span class="ti">🎤</span><b>麥克風測試</b><span class="en">Mic check</span></button>
       <button class="tile t-fb" id="tFb"><span class="ti">💡</span><b>給你的建議</b><span class="en">Tips for you</span><span class="tbadge hidden" id="fbBadge">NEW</span></button>
@@ -1435,29 +1445,30 @@ function viewHome(){
       <button class="tile t-gm" data-v="games"><span class="ti">🎮</span><b>遊戲區</b><span class="en">Games</span></button>
     </div>
     <div id="asgCard"></div>
-    <div class="stage st-s"><div class="sthead"><span class="stico">🌱</span><div><b>第一階段：學會</b> <span class="en">Surface · Learn it</span><div class="hint">聽懂、說出運動詞語和句型 <span class="en">Hear and say the words and patterns</span></div></div></div>
+    <div class="stage st-s"><div class="sthead"><span class="stico">🌱</span><div><b>第一階段：學會</b> <span class="en">Surface · Learn it</span><div class="hint">${esc(UL().s1hint)} <span class="en">Hear and say the words and patterns</span></div></div></div>
     <div class="levels">
-      <button class="level l1" data-v="l1"><span class="num">LEVEL 1</span><span class="ico">🔤</span><span class="t">詞語暖身</span><span class="d">聽一聽、說一說運動詞語<br><span class="en" style="color:#fff">Listen & say the words</span></span><span class="prog">✅ ${a.done}/${a.total}</span></button>
+      <button class="level l1" data-v="l1"><span class="num">LEVEL 1</span><span class="ico">🔤</span><span class="t">詞語暖身</span><span class="d">${esc(UL().l1d)}<br><span class="en" style="color:#fff">Listen & say the words</span></span><span class="prog">✅ ${a.done}/${a.total}</span></button>
       <button class="level l2" data-v="l2"><span class="num">LEVEL 2</span><span class="ico">🧩</span><span class="t">句型練習</span><span class="d">用句型回答問題<br><span class="en" style="color:#fff">Answer with sentence patterns</span></span><span class="prog">✅ ${b.done}/${b.total}</span></button>
       <button class="level lb" data-v="lb"><span class="num">LEVEL 3 · 排句子</span><span class="ico">🧩</span><span class="t">排句子</span><span class="d">看英文，拖拉中文方塊排成句子<br><span class="en" style="color:#fff">Build the sentence</span></span><span class="prog">✅ ${countLevel('LB',BUILD.map(x=>'LB-'+x.id)).done}/${BUILD.length}</span></button>
     </div></div>
     <div class="stage st-d"><div class="sthead"><span class="stico">🌳</span><div><b>第二階段：想通</b> <span class="en">Deep · Connect it</span><div class="hint">知道什麼時候用哪個句型，接住對方的話、說理由 <span class="en">Choose the right pattern, respond, and give reasons</span></div></div></div>
     <div class="levels">
       <button class="level l3" data-v="l3"><span class="num">LEVEL 4</span><span class="ico">💬</span><span class="t">和文文聊天</span><span class="d">一問一答，練習對話<br><span class="en" style="color:#fff">Chat with Wenwen</span></span><span class="prog">✅ ${c.done}/${c.total}</span></button>
-      <button class="level l4" data-v="l4"><span class="num">LEVEL 5</span><span class="ico">🎤</span><span class="t">我來說一說</span><span class="d">說一段話介紹運動或運動員<br><span class="en" style="color:#fff">Give a short talk</span></span><span class="prog">✅ ${d.done}/${d.total}</span></button>
+      <button class="level l4" data-v="l4"><span class="num">LEVEL 5</span><span class="ico">🎤</span><span class="t">我來說一說</span><span class="d">${esc(UL().l4d)}<br><span class="en" style="color:#fff">Give a short talk</span></span><span class="prog">✅ ${d.done}/${d.total}</span></button>
       <button class="level l5" data-v="l5"><span class="num">LEVEL 6 · 進階</span><span class="ico">🚀</span><span class="t">進階挑戰</span><span class="d">讀短文和對話，用說的回答問題<br><span class="en" style="color:#fff">Read, think & answer</span></span><span class="prog">✅ ${e5.done}/${e5.total}</span></button>
       <button class="level ld" data-v="ld"><span class="num">LEVEL 7 · 找規則</span><span class="ico">🔍</span><span class="t">小偵探</span><span class="d">這句話哪裡怪怪的？找出來、說對它<br><span class="en" style="color:#fff">Spot the mistake & fix it</span></span><span class="prog">✅ ${countLevel('LD',DETECT.map(x=>'LD-'+x.id)).done}/${DETECT.length}</span></button>
-      <button class="level ls" data-v="ls"><span class="num">LEVEL 8 · 分類</span><span class="ico">🗂️</span><span class="t">分一分，說理由</span><span class="d">把運動分類，說出為什麼<br><span class="en" style="color:#fff">Sort & explain why</span></span><span class="prog">✅ ${countLevel('LS',SORTS.map(x=>'LS-'+x.id)).done}/${SORTS.length}</span></button>
+      <button class="level ls" data-v="ls"><span class="num">LEVEL 8 · 分類</span><span class="ico">🗂️</span><span class="t">分一分，說理由</span><span class="d">${esc(UL().lsd)}<br><span class="en" style="color:#fff">Sort & explain why</span></span><span class="prog">✅ ${countLevel('LS',SORTS.map(x=>'LS-'+x.id)).done}/${SORTS.length}</span></button>
       <button class="level lc" data-v="lc"><span class="num">LEVEL 9 · 兩人一組</span><span class="ico">👫</span><span class="t">我跟你一樣嗎？</span><span class="d">比一比：一樣的地方、不一樣的地方<br><span class="en" style="color:#fff">Compare: same or different?</span></span><span class="prog">文氏圖 Venn</span></button>
       <button class="level l6" data-v="l6"><span class="num">LEVEL 10 · 兩人一組</span><span class="ico">🧱</span><span class="t">對話工作坊</span><span class="d">用句型方塊組對話，兩個人輪流說<br><span class="en" style="color:#fff">Build & perform a dialogue in pairs</span></span><span class="prog">初階・中階・進階</span></button>
     </div></div>
     <div class="stage st-t"><div class="sthead"><span class="stico">🚀</span><div><b>第三階段：用出來</b> <span class="en">Transfer · Use it</span><div class="hint">在新的情境裡，自己決定要說什麼 <span class="en">Use what you know in new situations</span></div></div></div>
     <div class="levels">
       <button class="level l7" data-v="l7"><span class="num">LEVEL 11 · 對話測驗</span><span class="ico">📝</span><span class="t">對話測驗</span><span class="d">兩個人輪流選，說出自己的對話<br><span class="en" style="color:#fff">Dialogue test</span></span><span class="prog">兩人一組・各自計分</span></button>
-      <button class="level l8" data-v="l8"><span class="num">LEVEL 12 · 情境任務</span><span class="ico">🌟</span><span class="t">情境任務</span><span class="d">外國朋友・社團招生・小記者<br><span class="en" style="color:#fff">Real-life missions</span></span><span class="prog">3 個情境・兩人一組</span></button>
+      <button class="level l8" data-v="l8"><span class="num">LEVEL 12 · 情境任務</span><span class="ico">🌟</span><span class="t">情境任務</span><span class="d">${SCENES.map(x=>esc(x.zh)).join('・')}<br><span class="en" style="color:#fff">Real-life missions</span></span><span class="prog">3 個情境・兩人一組</span></button>
     </div></div>
     `;
   app.querySelectorAll('.level,.t-wb,.t-gm').forEach(b=>b.onclick=()=>{ if(isClosed(b.dataset.v)) return toast(LOCK_MSG); go(b.dataset.v); });
+  app.querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>{ if(b.dataset.unit===UNIT) return; useUnit(b.dataset.unit); store.set('sp_unit',UNIT); go('home'); toast(UL().icon+' '+UL().name); });
   applyLocks(); loadClosed(state.user.teacher).then(()=>{ if(app.querySelector('.tiles')) applyLocks(); });
   $('#tMic').onclick=openMic;
   $('#tFb').onclick=()=>{ if(state.fbText) showFb(state.fbText); else toast('先練習幾題，就會有建議喔！ Practice a few items first!'); };
@@ -1569,7 +1580,7 @@ const BC_RE = /哦|喔|噢|真的|我也是|一樣|原來|是嗎|太好|好棒|�
 const BACKCHANNEL = [W('哦','ó'),W('是喔','shì o'),W('真的嗎','zhēnde ma'),W('我也是','wǒ yě shì'),W('我跟你一樣','wǒ gēn nǐ yíyàng'),W('我跟你不一樣','wǒ gēn nǐ bù yíyàng'),W('原來如此','yuánlái rúcǐ'),W('太好了','tài hǎo le')];
 const OR = W(' / ','');
 const same = c=>c.sport.id==='youyong';
-const DIALOG = [
+let DIALOG = [
   { bot:c=>[W('你好','nǐ hǎo'),C,W('我','wǒ'),W('是','shì'),W('文文','Wénwen'),C,W('你','nǐ'),W('叫','jiào'),W('什麼','shénme'),W('名字','míngzi'),Q], en:()=>"Hi, I'm Wenwen. What's your name?",
     hint:c=>[W('我','wǒ'),W('叫','jiào'),'_',D], check:t=>/叫|是|名字/.test(t)||norm(t).length>=2,
     reply:c=>[W('哦','ó'),C,W('你好','nǐ hǎo'),X,W('很','hěn'),W('高興','gāoxìng'),W('認識','rènshi'),W('你','nǐ'),X], ren:'Oh, hi! Nice to meet you!' },
@@ -1653,11 +1664,11 @@ function judgeReact(t, said){
   return 'none';
 }
 function viewL3(){
-  const ctx={sport:SP.youyong, other:SP.wangqiu, step:0};
+  const ctx=Object.assign(UL().l3ctx(), {step:0});
   app.innerHTML = `
     <button class="back" id="bk">← 回首頁 Home</button>
     <h2 style="font-size:28px;font-weight:900">💬 和文文聊天 <span class="en" style="font-size:18px">Chat with Wenwen</span></h2>
-    <div class="hint" style="margin:4px 0 12px">文文問你問題，按 🎤 用中文回答。 <span class="en">Wenwen asks; tap 🎤 and answer in Chinese.</span></div>
+    <div class="hint" style="margin:4px 0 12px">${UL().l3hint}</div>
     <div class="card">
       <div class="chat" id="chat"></div>
       <div class="chatbar">
@@ -1682,7 +1693,7 @@ function viewL3(){
   function ask(){
     const t=DIALOG[ctx.step];
     if(!t){ finish(); return; }
-    if(ctx.sport.id==='wangqiu') ctx.other=SP.youyong; else if(ctx.sport.id==='youyong') ctx.other=SP.wangqiu; else ctx.other=SP.youyong;
+    if(UL().l3pre) UL().l3pre(ctx);
     const tk=t.bot(ctx);
     add('bot', ruby(tk), val(t.en));
     $('#hb').innerHTML = t.kind==='react'
@@ -1718,7 +1729,7 @@ function viewL3(){
     if(!res.srOk){ ok=true; sc=null; }
     else if (t.kind==='react'){ verdict = said ? judgeReact(t, said) : 'none'; ok = verdict==='good'; sc = ok?100 : verdict==='bad'?50 : (said?40:0); }
     else { ok = !!said && t.check(said, ctx); sc = ok ? 100 : (said?40:0); }
-    saveAttempt({level:'L3 對話', item:'L3-'+ctx.step, target:'文文：'+qText+' ｜'+(t.kind==='react'?'回應':'提示')+'：'+hintText+(verdict==='bad'?' ｜⚠️回應不恰當':''), transcript:said, score:sc, blob:res.blob, mime:res.mime, diag:res.diag});
+    saveAttempt({level:'L3 對話', item:'L3-'+UP()+ctx.step, target:'文文：'+qText+' ｜'+(t.kind==='react'?'回應':'提示')+'：'+hintText+(verdict==='bad'?' ｜⚠️回應不恰當':''), transcript:said, score:sc, blob:res.blob, mime:res.mime, diag:res.diag});
     if(ok){
       const r=t.reply(ctx, said); add('bot', ruby(r), typeof t.ren==='function'?t.ren(ctx, said):t.ren);
       await say(S_txt(r));
@@ -1884,7 +1895,7 @@ function viewPin(){
 /* ============================================================
    LEVEL 6：對話工作坊 — 兩人一組，用句型方塊組對話，再輪流說出來
    ============================================================ */
-const BCAT = {
+let BCAT = {
   G:{zh:'打招呼', en:'Greet',   cls:'bc-g', e:'👋'},
   Q:{zh:'問',     en:'Ask',     cls:'bc-q', e:'❓'},
   A:{zh:'答',     en:'Answer',  cls:'bc-a', e:'💬'},
@@ -1893,7 +1904,7 @@ const BCAT = {
   I:{zh:'邀請／約時間', en:'Invite', cls:'bc-i', e:'🤝'}
 };
 /* {S}=運動詞語  {SV}=動詞＋得  {N}=說話的人的名字；k=進階模式的關鍵字（檢查用） */
-const BLOCKS = [
+let BLOCKS = [
   ['G1','G','你好|nǐ_hǎo ！',['你好'],'Hello!'],
   ['G2','G','你|nǐ 叫|jiào 什麼|shén_me 名字|míng_zi ？',['名字'],"What's your name?"],
   ['G3','G','我|wǒ 叫|jiào {N} 。',['叫'],'My name is …'],
@@ -1931,41 +1942,42 @@ const BLOCKS = [
   ['I6','I','明天|míng_tiān 下午|xià_wǔ 三點|sān_diǎn 在|zài 學校|xué_xiào 見|jiàn ， 好嗎|hǎo_ma ？',['明天','見'],"See you at school tomorrow at 3 p.m., OK?"],
   ['I7','I','好|hǎo ， 明天見|míng_tiān_jiàn ！',['明天見'],'OK, see you tomorrow!']
 ].map(([id,cat,str,k,en])=>({id,cat,tk:P(str),k,en,hasS:/\{S/.test(str),hasN:/\{N\}/.test(str)}));
-const BLK = Object.fromEntries(BLOCKS.map(b=>[b.id,b]));
+let BLK = Object.fromEntries(BLOCKS.map(b=>[b.id,b]));
 
 const TIERS = {
   beg:{zh:'初階', en:'Beginner', desc:'照著「對話地圖」，每一格選一個方塊。', descEn:'Follow the dialogue map.'},
   mid:{zh:'中階', en:'Intermediate', desc:'自己組合對話，完成檢查清單。', descEn:'Build your own dialogue.'},
   adv:{zh:'進階', en:'Advanced', desc:'方塊只有關鍵字，要自己說出完整的句子。', descEn:'Only keywords — say full sentences yourself.'}
 };
-const BEG_MAP = [['A','G','打招呼','Greet'],['B','G','打招呼','Greet'],['A','Q','問問題','Ask'],['B','A','回答','Answer'],['A','E','回應','Respond'],['A','Q','再問一個問題（為什麼？）','Ask more (why?)'],['B','R','說理由','Give a reason'],['A','I','邀請','Invite'],['B','I','答應或約時間','Accept / set a time']];
-const CHECKS = {
+let BEG_MAP = [['A','G','打招呼','Greet'],['B','G','打招呼','Greet'],['A','Q','問問題','Ask'],['B','A','回答','Answer'],['A','E','回應','Respond'],['A','Q','再問一個問題（為什麼？）','Ask more (why?)'],['B','R','說理由','Give a reason'],['A','I','邀請','Invite'],['B','I','答應或約時間','Accept / set a time']];
+let CHECKS = {
   mid:[['lines',8,'至少 8 句','At least 8 lines'],['both',1,'A 和 B 都有說','Both of you speak'],['Q',2,'至少 2 個問句','At least 2 questions'],['R',1,'至少 1 個理由','At least 1 reason'],['E',2,'至少 2 個回應','At least 2 responses'],['I',1,'有邀請或約時間','Invite or set a time']],
   adv:[['lines',10,'至少 10 句','At least 10 lines'],['both',1,'A 和 B 都有說','Both of you speak'],['Q',3,'至少 3 個問句','At least 3 questions'],['R',2,'至少 2 個理由','At least 2 reasons'],['E',3,'至少 3 個回應','At least 3 responses'],['I',1,'有邀請或約時間','Invite or set a time']]
 };
 
 /** 把方塊變成這一句的 tokens（填入運動、名字） */
 function lineTokens(line, names){
-  const b=BLK[line.b], s=SP[line.s]||SP.lanqiu;
+  const b=BLK[line.b], s=SP[line.s]||SP[UL().topic0];
   return b.tk.flatMap(t=>{
     if (t[0]==='{S}') return [st(s)];
-    if (t[0]==='{SV}') return [W(s.v[0]+'得', s.v[1]+' de')];
+    if (t[0]==='{SV}') return [UL().sv(s)];
+    if (t[0]==='{V}') return [W(s.v[0], s.v[1])];
     if (t[0]==='{N}') return [W(names[line.who]||'＿＿','')];
     return [t];
   });
 }
 const lineText = (line,names)=>S_txt(lineTokens(line,names));
-function lineKeys(line){ const b=BLK[line.b]; return b.k.concat(b.hasS? [ (SP[line.s]||SP.lanqiu).kw[0] ] : []); }
+function lineKeys(line){ const b=BLK[line.b]; return b.k.concat(b.hasS? [ (SP[line.s]||SP[UL().topic0]).kw[0] ] : []); }
 function scoreKeys(line, said){
   const t=norm(fixHomo(said, lineKeys(line).join('')+(SP[line.s]?.hz||''))); if(!t) return 0;
   const ks=lineKeys(line), hit=ks.filter(k=>t.includes(norm(k))).length;
   let sc=Math.round(100*hit/ks.length); const model=[...norm(lineText(line,{A:'',B:''}))].length; if([...t].length < Math.min(3, model*0.6)) sc=Math.min(sc,50); return sc;
 }
 
-function l6Key(){ return 'sp_l6_'+(state.user.teacher||'')+'_'+(state.user.cls||'')+'_'+state.user.name; }
+function l6Key(){ return 'sp_l6'+uk()+'_'+(state.user.teacher||'')+'_'+(state.user.cls||'')+'_'+state.user.name; }
 function l6State(){
   const d=store.get(l6Key(),null);
-  return Object.assign({tier:'beg', partner:'', topic:'lanqiu', lines:{beg:[],mid:[],adv:[]}, swap:false, cat:'G', nextWho:'A'}, d||{});
+  return Object.assign({tier:'beg', partner:'', topic:UL().topic0, lines:{beg:[],mid:[],adv:[]}, swap:false, cat:'G', nextWho:'A'}, d||{});
 }
 function l6Save(S){ store.set(l6Key(), S); }
 
@@ -1986,7 +1998,7 @@ function viewL6(){
         <span class="row" style="margin-left:auto">${Object.entries(TIERS).map(([k,v])=>`<button class="tab ${k===tier?'on':''}" data-tier="${k}">${v.zh} ${v.en}</button>`).join('')}</span>
       </div>
       <div class="hint" style="margin-top:6px">${esc(T.desc)} <span class="en">${esc(T.descEn)}</span>
-        　話題運動 Topic：<select id="tp">${SPORTS.map(s=>`<option value="${s.id}" ${s.id===S.topic?'selected':''}>${s.e} ${s.hz}</option>`).join('')}</select></div>
+        　${UL().topicLbl}：<select id="tp">${SPORTS.map(s=>`<option value="${s.id}" ${s.id===S.topic?'selected':''}>${s.e} ${s.hz}</option>`).join('')}</select></div>
     </div>
     <div class="l6grid">
       <div class="card">
@@ -2059,7 +2071,7 @@ function viewL6(){
       const b=BLK[l.b];
       return `<div class="dline ${BCAT[b.cat].cls}"><span class="spk spk-${l.who}" ${tier!=='beg'?`data-flip="${i}" title="換說話的人"`:''}>${l.who}<small>${esc(nm[l.who])}</small></span>
         <div class="dtxt">${blockLabel(b,l)}</div>
-        <span class="dact">${b.hasS?`<button data-sp="${i}" title="換運動">${(SP[l.s]||SP.lanqiu).e}</button>`:''}${adv?'':`<button data-ls="${i}" title="聽">🔊</button>`}${tier!=='beg'?`<button data-up="${i}" title="上移">↑</button><button data-dn="${i}" title="下移">↓</button>`:''}<button data-rm="${i}" title="刪除">✕</button></span></div>`;
+        <span class="dact">${b.hasS?`<button data-sp="${i}" title="${UL().swapTitle}">${(SP[l.s]||SP[UL().topic0]).e}</button>`:''}${adv?'':`<button data-ls="${i}" title="聽">🔊</button>`}${tier!=='beg'?`<button data-up="${i}" title="上移">↑</button><button data-dn="${i}" title="下移">↓</button>`:''}<button data-rm="${i}" title="刪除">✕</button></span></div>`;
     }).join('') || '<div class="hint" style="padding:16px;text-align:center">從右邊點方塊，開始組對話！ <span class="en">Tap blocks on the right to start.</span></div>';
     const d=$('#dlg');
     d.querySelectorAll('[data-slot]').forEach(x=>x.onclick=()=>{ focusSlot=+x.dataset.slot; renderDlg(); renderBank(); });
@@ -2076,7 +2088,7 @@ function viewL6(){
   }
   function pickSport(cb){
     const m=$('#pick'); m.classList.remove('hidden');
-    m.innerHTML=`<div class="card mbox"><h3 class="dh">換成哪一個運動？ <span class="en">Choose a sport</span></h3><div class="vgrid">${SPORTS.map(s=>`<button class="vmini" data-s="${s.id}"><div class="e">${s.e}</div><div class="h">${esc(s.hz)}</div></button>`).join('')}</div><button class="btn btn-ghost" id="pcx">取消</button></div>`;
+    m.innerHTML=`<div class="card mbox"><h3 class="dh">${UL().pickTitle} <span class="en">${UL().pickEn}</span></h3><div class="vgrid">${SPORTS.map(s=>`<button class="vmini" data-s="${s.id}"><div class="e">${s.e}</div><div class="h">${esc(s.hz)}</div></button>`).join('')}</div><button class="btn btn-ghost" id="pcx">取消</button></div>`;
     m.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ m.classList.add('hidden'); cb(b.dataset.s); });
     $('#pcx').onclick=()=>m.classList.add('hidden');
   }
@@ -2126,7 +2138,7 @@ function practiceL6(S, lines, names){
     // 作品紀錄：A、B 各存一筆（分數用自己那幾句的平均）
     for (const who of ['A','B']){
       const u=userOf(who);
-      await saveAttempt({level:'L6 對話', item:'L6-'+tier, target:`對話${dlgId}｜${TIERS[tier].zh}｜同伴：${names[who==='A'?'B':'A']}\n${text}`, transcript:said, score:per(who), blob:null, mime:'', diag:'', asUser:u});
+      await saveAttempt({level:'L6 對話', item:'L6-'+UP()+tier, target:`對話${dlgId}｜${TIERS[tier].zh}｜同伴：${names[who==='A'?'B':'A']}\n${text}`, transcript:said, score:per(who), blob:null, mime:'', diag:'', asUser:u});
     }
     app.innerHTML = `
       <div class="card" style="text-align:center">
@@ -2161,9 +2173,9 @@ const RUBRIC = [
   ['flow', '對話互動',   'Interaction & flow']
 ];
 const RUBRIC_LV = ['1 需要加強','2 部分做到','3 做到','4 很好'];
-const TEST_CHECK = [['lines',8,'至少 8 句','At least 8 lines'],['both',1,'兩個人都有說','Both of you speak'],['Q',2,'至少 2 個問句','At least 2 questions'],['R',1,'至少 1 個理由','At least 1 reason'],['E',2,'至少 2 個回應','At least 2 responses'],['I',1,'有邀請或約時間','Invite or set a time']];
+let TEST_CHECK = [['lines',8,'至少 8 句','At least 8 lines'],['both',1,'兩個人都有說','Both of you speak'],['Q',2,'至少 2 個問句','At least 2 questions'],['R',1,'至少 1 個理由','At least 1 reason'],['E',2,'至少 2 個回應','At least 2 responses'],['I',1,'有邀請或約時間','Invite or set a time']];
 /* 關鍵字卡片：同一類別裡關鍵字一樣的方塊只出現一張 */
-const KCARDS = (()=>{ const seen=new Set(), out=[]; BLOCKS.forEach(b=>{ const key=b.cat+'|'+b.k.join('/'); if(!seen.has(key)){ seen.add(key); out.push(b); } }); return out; })();
+let KCARDS = (()=>{ const seen=new Set(), out=[]; BLOCKS.forEach(b=>{ const key=b.cat+'|'+b.k.join('/'); if(!seen.has(key)){ seen.add(key); out.push(b); } }); return out; })();
 
 /** 測驗計分：關鍵字 70%＋句子完整 30% */
 function testScore(line, said){
@@ -2174,14 +2186,14 @@ function testScore(line, said){
   return Math.round(kw*0.7 + comp*30);
 }
 
-function l7Key(){ return 'sp_l7_'+(state.user.teacher||'')+'_'+(state.user.cls||'')+'_'+state.user.name; }
+function l7Key(){ return 'sp_l7'+uk()+'_'+(state.user.teacher||'')+'_'+(state.user.cls||'')+'_'+state.user.name; }
 /* 對話測驗卡片上的字：回應＝完整句子，其他＝關鍵字 */
 function kwText(b,l){ return b.cat==='E' ? lineText(l,{A:'',B:''}) : b.k.join(' … '); }
 /* 對方說了什麼類別 → 建議這一句用什麼類別 */
 const NEXT_CAT = {G:'G', Q:'A', A:'E', R:'E', E:'Q', I:'A'};
 const L7_CATS = ['G','Q','A','E','R','I'];
 function viewL7(){
-  const S=Object.assign({partner:'', topic:'lanqiu', lines:[], nextWho:'A', catA:'G', catB:'G'}, store.get(l7Key(),{}));
+  const S=Object.assign({partner:'', topic:UL().topic0, lines:[], nextWho:'A', catA:'G', catB:'G'}, store.get(l7Key(),{}));
   const save=()=>store.set(l7Key(),S);
   const names=()=>({A:state.user.name, B:S.partner||'（同伴）'});
   const side=w=>`
@@ -2198,7 +2210,7 @@ function viewL7(){
       <div class="row" style="gap:16px">
         <span class="who-a">A：${esc(state.user.name)}</span>
         <span class="who-b">B：<input id="pn" value="${esc(S.partner)}" maxlength="20" placeholder="同伴的名字 Partner's name"></span>
-        <span class="hint">話題運動 Topic：<select id="tp">${SPORTS.map(s=>`<option value="${s.id}" ${s.id===S.topic?'selected':''}>${s.e} ${s.hz}</option>`).join('')}</select></span>
+        <span class="hint">${UL().topicLbl}：<select id="tp">${SPORTS.map(s=>`<option value="${s.id}" ${s.id===S.topic?'selected':''}>${s.e} ${s.hz}</option>`).join('')}</select></span>
       </div>
       <div class="hint" style="margin-top:8px">👉 A 和 B 輪流點自己那一邊的選項，聽清楚對方說什麼，再選怎麼回應。對話會出現在中間。
         <span class="en">Take turns tapping your own side. Listen to your partner, then choose how to respond.</span></div>
@@ -2254,7 +2266,7 @@ function viewL7(){
     const L=S.lines;
     $('#dlg').innerHTML = L.length ? L.map((l,i)=>{ const b=BLK[l.b]; return `<div class="l7line l7-${l.who}" style="grid-row:${i+1}"><div class="l7bub ${BCAT[b.cat].cls}">
         <div class="l7top"><span class="l7n">${i+1}</span><span class="hint l7c">${BCAT[b.cat].e} ${BCAT[b.cat].zh}</span>
-        <span class="l7act">${b.hasS?`<button data-sp="${i}" title="換運動">${(SP[l.s]||SP.lanqiu).e}</button>`:''}<button data-rm="${i}" title="刪掉">✕</button></span></div>
+        <span class="l7act">${b.hasS?`<button data-sp="${i}" title="${UL().swapTitle}">${(SP[l.s]||SP[UL().topic0]).e}</button>`:''}<button data-rm="${i}" title="刪掉">✕</button></span></div>
         <div class="l7txt">${card(b,l)}</div></div></div>`; }).join('')
       : `<div class="l7empty" style="grid-column:1/3">A 先點左邊的「👋 打招呼」開始！ <span class="en">A starts: tap a greeting on the left.</span></div>`;
     const d=$('#dlg');
@@ -2332,7 +2344,7 @@ async function timedFinish(S, lines, names, res, used, dur, show){
   if(show) app.innerHTML=`<div class="card" style="text-align:center"><div style="font-size:50px">⏳</div><div class="hint" style="font-size:18px">正在把錄音送給老師… <span class="en">Sending to your teacher…</span></div></div>`;
   for (const who of ['A','B']){
     const text=`測驗${testId}｜同伴：${names[who==='A'?'B':'A']}｜${who}｜計時${dur}秒（說了${used}秒）\n`+lines.map(l=>`${l.who}（${names[l.who]}）［${kwOf(l)}］：（見整段錄音）`).join('\n');
-    await saveAttempt({level:'L7 測驗', item:'L7-test', target:text, transcript:said, score:sc, blob:res.blob, mime:res.mime, diag:res.diag, asUser: who==='A'?null:partnerUser});
+    await saveAttempt({level:'L7 測驗', item:'L7-'+UP()+'test', target:text, transcript:said, score:sc, blob:res.blob, mime:res.mime, diag:res.diag, asUser: who==='A'?null:partnerUser});
   }
   store.set(l7Key(), Object.assign({}, S, {lines:[]}));
   if(!show) return;
@@ -2382,7 +2394,7 @@ function runTest(S, lines, names){
     for (const who of ['A','B']){
       const mine=lines.map((l,j)=>({l,j,r:results[j]})).filter(x=>x.l.who===who);
       const text=`測驗${testId}｜同伴：${names[who==='A'?'B':'A']}｜${who}\n`+lines.map((l,j)=>`${l.who}（${names[l.who]}）［${results[j]?.kw||''}］：${results[j]?.said||'（沒說）'}`).join('\n');
-      await saveAttempt({level:'L7 測驗', item:'L7-test', target:text, transcript:mine.map(x=>x.r?.said||'').join(' ／ '), score:per(who), blob:null, mime:'', diag:'', asUser:userOf(who)});
+      await saveAttempt({level:'L7 測驗', item:'L7-'+UP()+'test', target:text, transcript:mine.map(x=>x.r?.said||'').join(' ／ '), score:per(who), blob:null, mime:'', diag:'', asUser:userOf(who)});
     }
     store.set(l7Key(), Object.assign({}, S, {lines:[]}));
     app.innerHTML = `
@@ -2402,7 +2414,7 @@ function runTest(S, lines, names){
 /* ============================================================
    LEVEL 8：情境任務（Transfer）— 新情境、任務卡、新詞只當提示；計時錄整段對話
    ============================================================ */
-const SCENES = [
+let SCENES = [
   {id:'visit', e:'🌏', zh:'外國朋友來台灣', en:'A friend visits Taiwan',
    story:'B 是從國外來台灣玩的朋友。A 想帶 B 去體驗一個台灣的運動活動。兩個人要一起決定：去做什麼運動、為什麼、什麼時候去。',
    storyEn:'B is a friend visiting Taiwan. A wants to take B to try a sports activity here. Together, decide what to do, why, and when.',
@@ -2425,7 +2437,7 @@ const SCENES = [
    words:[['記者','jì zhě','reporter'],['訪問','fǎng wèn','interview'],['冠軍','guàn jūn','champion'],['得分','dé fēn','score points'],['觀眾','guān zhòng','audience']],
    invite:false}
 ];
-const SCENE = Object.fromEntries(SCENES.map(x=>[x.id,x]));
+let SCENE = Object.fromEntries(SCENES.map(x=>[x.id,x]));
 /* 自動任務檢查（看辨識到的整段文字；分不出誰說的，所以是兩個人一起的） */
 function sceneChecks(sc, said){
   const t=String(said||'');
@@ -2433,11 +2445,12 @@ function sceneChecks(sc, said){
   const used=sc.words.filter(w=>norm(t).includes(norm(w[0])));
   const rows=[
     ['q',  '至少問 2 個問題', 'Ask at least 2 questions', cnt(/嗎|什麼|為什麼|怎麼樣|幾|哪|誰|會不會|要不要|好不好|難不難|累不累/g)>=2],
-    ['r',  '用「因為…」說理由', 'Give a reason with 因為', /因為/.test(t)],
+    ['r',  UL().reasonZh, UL().reasonEn, UL().reasonRe.test(t)],
     ['e',  '有回應對方', 'Respond to your partner', /真的|是喔|是哦|我也是|一樣|原來|沒關係|厲害|太好了|好啊/.test(t)],
     ['w',  '用到至少 1 個新詞', 'Use at least 1 new word', used.length>=1]
   ];
   if (sc.invite) rows.push(['i','有邀請或約時間','Invite or set a time',/一起|星期|週末|周末|好不好|要不要|報名|參加/.test(t)]);
+  if (sc.extra) rows.push(['x',sc.extra[0],sc.extra[1],sc.extra[2].test(t)]);
   return {rows, used:used.map(w=>w[0]), score: Math.round(100*rows.filter(r=>r[3]).length/rows.length)};
 }
 function l8Key(){ return 'sp_l8_'+(state.user.teacher||'')+'_'+(state.user.cls||'')+'_'+state.user.name; }
@@ -2476,7 +2489,7 @@ function sceneView(id){
     <div class="card">
       <b>💡 可能用得到的新詞 <span class="en">Words you might use</span></b> <span class="hint">（不一定要用，自己決定放在哪裡 · optional）</span>
       <div class="scwords">${sc.words.map((w,i)=>`<button class="scw" data-w="${i}"><ruby>${esc(w[0])}<rt>${esc(w[1])}</rt></ruby> 🔊<span class="en">${esc(w[2])}</span></button>`).join('')}</div>
-      <div class="hint" style="margin-top:8px">🧰 也可以用學過的：你喜歡什麼運動？／你會…嗎？／你…得怎麼樣？／為什麼？因為…／我也是／真的嗎？／我們一起去…，好不好？</div>
+      <div class="hint" style="margin-top:8px">🧰 也可以用學過的：${esc(UL().l8tools)}</div>
     </div>
     <div class="card l7timer" style="margin-top:12px">
       <div class="row" style="gap:8px;align-items:center"><b>⏱️ 計時對話 <span class="en">Timed talk</span></b>
@@ -2580,12 +2593,12 @@ function applyLocks(){
 }
 /* ============================================================
    🎮 遊戲區：用說的打地鼠、說了才翻牌、60 秒快問快答、全班對抗賽
-   詞語來自課本運動詞語＋我的詞庫；所有遊戲都要「說出來」
+   詞語來自課本詞語（Q2 運動／Q3 餐廳）＋我的詞庫；所有遊戲都要「說出來」
    ============================================================ */
-const GAME_SRC=[['l1','📘 Lesson 1 運動'],['l2','📗 Lesson 2 運動員'],['all','📚 All 全部'],['bank','⭐ 全班的詞庫 Class words']];
+let GAME_SRC=[['l1','📘 Lesson 1 運動'],['l2','📗 Lesson 2 運動員'],['all','📚 All 全部'],['bank','⭐ 全班的詞庫 Class words']];
 function gamePool(src){
   const mk=x=>({hz:x.hz, py:x.py, en:x.en, e:x.e, kw:x.kw||[]});
-  const l1=SPORTS.concat(FEEL).map(mk), l2=ATHLETE.map(mk);
+  const GP=PACKS[UNIT].GAME_POOLS, l1=GP.l1.map(mk), l2=GP.l2.map(mk);
   let bank=[]; try{ const b=wordBank(); bank=Object.keys(b.W).map(zh=>{ const w=b.W[zh]; return {hz:zh, py:w.py||'', en:w.en||'', e:w.e||'⭐', kw:[]}; }); }catch(e){}
   const all = src==='l2' ? l2 : src==='bank' ? bank : src==='all' ? l1.concat(l2) : l1;
   return all.length>=6 ? all : l1;
@@ -2595,7 +2608,7 @@ const shuffle=a=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floo
 function gKey(){ return 'sp_games_'+(state.user.teacher||'')+'_'+(state.user.cls||'')+'_'+state.user.name; }
 function gameSettings(){ const o=Object.assign({src:'l1', hint:'easy', teams:['藍隊 Blue','紅隊 Red']}, store.get(gKey(),{})); if(!GAME_SRC.some(x=>x[0]===o.src)) o.src=({sports:'l1',words:'bank'})[o.src]||'l1'; return o; }
 const GAMES = [
-  {id:'mole',  e:'🔨', zh:'用說的打地鼠', en:'Voice Whack-a-Mole', d:'地鼠舉著運動圖，說出那個詞就打到牠！', den:'Say the word to whack the mole!', cls:'g1'},
+  {id:'mole',  e:'🔨', zh:'用說的打地鼠', en:'Voice Whack-a-Mole', d:'地鼠舉著詞語圖，說出那個詞就打到牠！', den:'Say the word to whack the mole!', cls:'g1'},
   {id:'flip',  e:'🃏', zh:'說了才翻牌',   en:'Say-to-Match Cards', d:'翻到一對，說出來才算配對成功。', den:'Find a pair, then say it to keep it.', cls:'g2'},
   {id:'speed', e:'⚡', zh:'60 秒快問快答', en:'60-Second Speed Round', d:'看圖說詞，60 秒內說越多越好！', den:'Say as many words as you can in 60 s!', cls:'g3'},
   {id:'class', e:'🏆', zh:'全班對抗賽',   en:'Class Battle (projector)', d:'分兩隊輪流用說的答題，有計分板。', den:'Two teams take turns — for the projector.', cls:'g4'}
@@ -2801,7 +2814,7 @@ function gClass(S){
    🧩 排句子：看英文句子，拖拉中文方塊排成完整的句子（學會階段，內部代號 LB）
    w：進階用的詞語方塊（漢字|拼音）；g：初階時幾個詞併成一塊；x：進階的干擾方塊；alt：其他正確說法
    ============================================================ */
-const BUILD = [
+let BUILD = [
   {id:'b1',  en:'What sport do you like?', w:['你|nǐ','喜歡|xǐ_huān','什麼|shén_me','運動|yùn_dòng'], g:[1,1,2], x:['嗎|ma'], end:'？'},
   {id:'b2',  en:'I like playing basketball.', w:['我|wǒ','喜歡|xǐ_huān','打|dǎ','籃球|lán_qiú'], g:[1,1,2], x:['踢|tī'], end:'。'},
   {id:'b3',  en:'Can you swim?', w:['你|nǐ','會|huì','游泳|yóu_yǒng','嗎|ma'], g:[1,2,1], x:['什麼|shén_me'], end:'？'},
@@ -2830,7 +2843,7 @@ function buildBlocks(item, tier){
   for(let n=0;n<8;n++){ for(let i=blocks.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [blocks[i],blocks[j]]=[blocks[j],blocks[i]]; } if(blocks.map(b=>b.hz).join('')!==ans) break; }
   return blocks;
 }
-function lbKey(){ return 'sp_lb_'+(state.user.teacher||'')+'_'+(state.user.cls||'')+'_'+state.user.name; }
+function lbKey(){ return 'sp_lb'+uk()+'_'+(state.user.teacher||'')+'_'+(state.user.cls||'')+'_'+state.user.name; }
 function viewLB(arg){
   const S=Object.assign({tier:'beg', i:0}, store.get(lbKey(),{}));
   if(arg && arg.i!=null) S.i=arg.i;
@@ -2973,7 +2986,7 @@ function buildPyMap(){
     if(Array.isArray(o)){ if(o.length===2 && typeof o[0]==='string' && isPy(o[1])) add(o[0],o[1]); o.forEach(x=>walk(x,d+1)); return; }
     if(o.hz && o.py) add(o.hz,o.py);
     Object.values(o).forEach(x=>walk(x,d+1)); };
-  try{ [SPORTS, VOCAB_SETS, PATTERNS, BLOCKS, DETECT, BUILD, SCENES, L5, TOPICS, DIALOG].forEach(x=>walk(x,0)); }catch(e){}
+  try{ ensurePacks(); ['q2','q3'].forEach(u=>{ const P=PACKS[u]; [P.SPORTS, P.VOCAB_SETS, P.PATTERNS, P.BLOCKS, P.DETECT, P.BUILD, P.SCENES, P.L5, P.TOPICS].forEach(x=>walk(x,0)); }); }catch(e){}
   try{ WORD_ROWS.forEach(r=>{ add(r[1],r[2]); }); }catch(e){}
   // 由長詞拆出單字的拼音（備用）
   Object.keys(M).forEach(w=>{ const ch=[...w], sy=M[w].split(' '); if(ch.length===sy.length) ch.forEach((c,i)=>{ if(!M[c]) M[c]=sy[i]; }); });
@@ -3099,7 +3112,7 @@ const tokHz = t=>t.split('|')[0];
 
 /* ---------- 🔍 小偵探：這句話哪裡怪怪的？ ---------- */
 // toks：句子切成可以點的小塊（漢字|拼音）；bad：有問題的小塊；fix：正確句子（可以有兩種說法）
-const DETECT = [
+let DETECT = [
   {id:'d1', no:/打游泳/, rule:'verb', toks:['我|wǒ','很|hěn','喜歡|xǐ_huān','打|dǎ','游泳|yóu_yǒng','。'], bad:[3], fix:['我很喜歡游泳。'],
    why:'「游泳」本身就是動作，前面不用加「打」。', whyEn:'游泳 is already a verb — no 打 needed.'},
   {id:'d2', no:/踢籃球/, rule:'verb', toks:['哥哥|gē_ge','每天|měi_tiān','踢|tī','籃球|lán_qiú','。'], bad:[2], fix:['哥哥每天打籃球。'],
@@ -3127,7 +3140,7 @@ const DETECT = [
 ];
 /* 說成原本錯的句子 → 最多 40 分 */
 function detectScore(d,t){ const sc=Math.max(...d.fix.map(f=>scoreText(t,f))); return d.no && d.no.test(norm(fixHomo(t,d.fix[0]))) ? Math.min(sc,40) : sc; }
-const DRULE = {verb:['🏃 動詞搭配','Which verb goes with which sport'], de:['📏「得」的句型','The 得 pattern'], q:['❓ 問句','Questions'], why:['💡「因為」說理由','Reasons with 因為'], feel:['🤔「覺得」','Opinions with 覺得'], same:['👫 一樣／不一樣','Same / different']};
+let DRULE = {verb:['🏃 動詞搭配','Which verb goes with which sport'], de:['📏「得」的句型','The 得 pattern'], q:['❓ 問句','Questions'], why:['💡「因為」說理由','Reasons with 因為'], feel:['🤔「覺得」','Opinions with 覺得'], same:['👫 一樣／不一樣','Same / different']};
 function viewLD(arg){
   let i=arg?.i||0;
   const prog=()=>getProg();
@@ -3178,7 +3191,7 @@ function viewLD(arg){
 }
 
 /* ---------- 🗂️ 分一分，說理由 ---------- */
-const SORTS = [
+let SORTS = [
   {id:'ball', q:'哪些是球類運動？', qEn:'Which are ball sports?', bins:[['是球類運動','Ball sports'],['不是球類運動','Not ball sports']],
    cards:{lanqiu:0, zuqiu:0, wangqiu:0, paiqiu:0, yumao:0, youyong:1, paobu:1, jiaotache:1, huaban:1, tiaogao:1},
    frame:'＿＿（不）是球類運動，因為＿＿。', frameEn:'___ is (not) a ball sport because ___.', model:'游泳不是球類運動，因為游泳不用球。', need:[/球/]},
@@ -3257,14 +3270,15 @@ function viewLS(arg){
 }
 
 /* ---------- 👫 我跟你一樣嗎？（兩人一組、文氏圖） ---------- */
-const COMPARE = [
+let COMPARE = [
   {id:'like', q:'你喜歡什麼運動？', qEn:'What sports do you like?', verb:'喜歡', make:s=>s.hz},
   {id:'can',  q:'你會什麼運動？',   qEn:'What sports can you do?', verb:'會',   make:s=>s.hz},
   {id:'hard', q:'你覺得什麼運動很難？', qEn:'Which sports do you think are hard?', verb:'覺得', make:s=>s.hz}
 ];
-const CMP_SPORTS=['lanqiu','zuqiu','youyong','paobu','wangqiu','yumao','paiqiu','pingpang','jiaotache','huaban','tiaogao','pashan'];
+let CMP_SPORTS=['lanqiu','zuqiu','youyong','paobu','wangqiu','yumao','paiqiu','pingpang','jiaotache','huaban','tiaogao','pashan'];
 function cmpSentence(c, kind, a, b){
   const j=x=>x.map(id=>SP[id].hz).join('、');
+  if(c.same) return kind==='same' ? c.same(j(a)) : c.diff(j(a), j(b));
   if(c.id==='hard') return kind==='same' ? `我跟你一樣，我們都覺得${j(a)}很難。` : `我跟你不一樣。我覺得${j(a)}很難，可是你覺得${j(b)}很難。`;
   return kind==='same' ? `我跟你一樣，我們都${c.verb}${j(a)}。` : `我跟你不一樣。我${c.verb}${j(a)}，可是你${c.verb}${j(b)}。`;
 }
@@ -3278,7 +3292,7 @@ function cmpScore(kind, said, sports){
   sc += sports.length ? Math.round(40*Math.min(1,hit/Math.min(2,sports.length))) : 40;
   return sc;
 }
-function lcKey(){ return 'sp_lc_'+(state.user.teacher||'')+'_'+(state.user.cls||'')+'_'+state.user.name; }
+function lcKey(){ return 'sp_lc'+uk()+'_'+(state.user.teacher||'')+'_'+(state.user.cls||'')+'_'+state.user.name; }
 function viewLC(arg){
   const S=Object.assign({partner:'', ci:0, pick:{}}, store.get(lcKey(),{}));
   if(arg && arg.ci!=null) S.ci=arg.ci;
@@ -3295,7 +3309,7 @@ function viewLC(arg){
         <div style="font-size:22px;font-weight:900;margin-top:10px">${esc(c.q)} <span class="en" style="font-size:16px">${esc(c.qEn)}</span></div>
         <div class="hint">① A 和 B 各自選 1～3 個。先互相問一問：「${esc(c.q)}」 <span class="en">Ask each other, then each pick 1–3.</span></div>
         <div class="cmpgrid">${['A','B'].map(w=>`<div class="cmpcol spk-bg-${w}"><div class="row" style="gap:6px"><span class="spk spk-${w}">${w}</span><b>${esc(nm()[w])}</b></div>
-          <div class="cmpchips">${CMP_SPORTS.map(id=>`<button class="cchip ${P[w].includes(id)?'on':''}" data-w="${w}" data-id="${id}">${SP[id].e} ${esc(SP[id].hz)}</button>`).join('')}</div></div>`).join('')}</div>
+          <div class="cmpchips">${(c.ids||CMP_SPORTS).map(id=>`<button class="cchip ${P[w].includes(id)?'on':''}" data-w="${w}" data-id="${id}">${SP[id].e} ${esc(SP[id].hz)}</button>`).join('')}</div></div>`).join('')}</div>
         <div id="venn"></div>
         <div id="talk"></div>
       </div>`;
@@ -3345,7 +3359,7 @@ async function postGrade(g){
 }
 function testSubmissions(rows){
   const subs=[];
-  rows.filter(r=>r.item==='L7-test'||String(r.item).startsWith('L8-')).forEach(r=>{
+  rows.filter(r=>/^L7-(q3-)?test$/.test(r.item)||String(r.item).startsWith('L8-')).forEach(r=>{
     const m=String(r.target||'').match(/^測驗(T\w+)｜同伴：([^｜]*)｜([AB])/); if(!m) return;
     const lines=String(r.target).split('\n').slice(1).filter(x=>!x.startsWith('任務檢查：')); const mcheck=(String(r.target).split('\n').find(x=>x.startsWith('任務檢查：'))||'').replace('任務檢查：','');
     const T=teacherOf(r), key=T+'|'+r.cls+'|'+nameKey(r.name);
@@ -3359,15 +3373,23 @@ function testSubmissions(rows){
 /* ============================================================
    TEACHER DASHBOARD v2 — 課後看「誰需要幫忙、錯在哪裡」
    ============================================================ */
-const PKEY = { like:['喜歡'], can:['會'], well:['得'], feel:['覺得'], why:['因為'], invite:['一起','好不好'], dou:['都'], yiyang:['一樣'] };
-const PAT_EN = { like:'"What sport do you like?"', can:'"Can you…?" (會)', well:'"V得" — how well', feel:'"I think…" (覺得)', why:'"Because…" (因為)', invite:'Inviting (一起…好不好)', dou:'"Both/all" (都)', yiyang:'"The same as" (一樣)' };
-const strip = s=>String(s).replace(/^[❶❷❸❹❺❻❼❽]\s*/,'').replace(/\s*\(L\d\)$/,'');
+const PKEY = { like:['喜歡'], can:['會'], well:['得'], feel:['覺得'], why:['因為'], invite:['一起','好不好'], dou:['都'], yiyang:['一樣'],
+  q3order:['點'], q3taste:['起來'], q3or:['還是'], q3flow:['位','用','給','結帳','打包','給你'], q3suoyi:['所以'], q3suiran:['雖然','可是'], q3yong:['用'], q3mw:['盤','碗','杯','個','雙','張','盒'], q3like:['喜歡'] };
+const PAT_EN = { like:'"What sport do you like?"', can:'"Can you…?" (會)', well:'"V得" — how well', feel:'"I think…" (覺得)', why:'"Because…" (因為)', invite:'Inviting (一起…好不好)', dou:'"Both/all" (都)', yiyang:'"The same as" (一樣)',
+  q3order:'Ordering (我要點…)', q3taste:'"…起來" — how it tastes', q3or:'Questions with 還是', q3flow:'At the restaurant: ordering & paying', q3suoyi:'"So…" (所以)', q3suiran:'"Although… but…" (雖然…可是…)', q3yong:'"Use…" (用 + tool)', q3mw:'Measure words (盤／碗／杯…)', q3like:'"Do you like…?" (喜歡吃／喝)' };
+const strip = s=>String(s).replace(/^[❶❷❸❹❺❻❼❽❾❿]\s*/,'').replace(/\s*\((L|U)\d\)$/,'');
 
 let CATALOG=null, HEAT_COLS=null;
 function catalog(){
   if (CATALOG) return CATALOG;
-  const C={}, H=[];
-  const ctx={sport:SP.youyong, other:SP.wangqiu};
+  const C={}, H=[], keep=UNIT;
+  ['q2','q3'].forEach(u=>{ useUnit(u); const n0=H.length; catalogUnit(C,H);
+    if(u==='q3') H.slice(n0).forEach(h=>{ h.h='Q3 '+h.h; h.zh='Q3 '+h.zh; h.unit='q3'; }); });
+  useUnit(keep);
+  CATALOG=C; HEAT_COLS=H; return C;
+}
+function catalogUnit(C,H){
+  const ctx=UL().l3ctx();
   VOCAB_SETS.forEach(s=>{
     const g='L1-'+s.id; H.push({g, h:'L1 '+s.name.split(' ')[0], zh:'詞語：'+s.name.split(' ')[0], en:'Vocabulary: '+s.name.split(' ').slice(1).join(' ')});
     s.items.forEach(w=>C['L1-'+s.id+'-'+w.id]={L:'L1', g, label:w.hz, kind:'word', word:w.hz});
@@ -3378,35 +3400,34 @@ function catalog(){
   });
   ['mole','flip','speed'].forEach(k=>C['G-'+k]={L:'G', g:null, label:'遊戲：'+({mole:'用說的打地鼠',flip:'說了才翻牌',speed:'60 秒快問快答'})[k], kind:'game'});
   C['G-flip-say']={L:'G', g:null, label:'遊戲：翻牌說詞語', kind:'game'};
-  H.push({g:'LB', h:'L3 排句子', zh:'排句子', en:'Build the sentence'});
-  BUILD.forEach(x=>{ C['LB-'+x.id]={L:'LB', g:'LB', label:'排句子：'+x.w.map(t=>t.split('|')[0]).join('')+x.end, kind:'read'}; ['beg','adv'].forEach(t=>C['LB-'+x.id+'-'+t]={L:'LB', g:'LB', label:'排句子（'+(t==='beg'?'初階':'進階')+'）：'+x.w.map(t2=>t2.split('|')[0]).join('')+x.end, kind:'order'}); });
-  H.push({g:'L3', h:'L4 對話', zh:'和文文對話', en:'Conversation with Wenwen'});
-  DIALOG.forEach((t,i)=>C['L3-'+i]={L:'L3', g:'L3', label:'文文：'+S_txt(t.bot(ctx)), kind:t.kind==='react'?'react':'dialog'});
-  H.push({g:'L4', h:'L5 說一說', zh:'說一段話', en:'Short talk'});
-  TOPICS.forEach(t=>C['L4-'+t.id]={L:'L4', g:'L4', label:strip(t.name), kind:'talk'});
-  H.push({g:'LW', h:'⭐ 詞庫', zh:'我的詞庫', en:'My word bank'});
-  Object.keys(wordBank().W).forEach(zh=>{ C['LW-'+zh]={L:'LW', g:'LW', label:'詞庫：'+zh, kind:'word'}; C['LW-'+zh+'-s']={L:'LW', g:'LW', label:'詞庫句子：'+zh, kind:'read'}; C['LW-'+zh+'-own']={L:'LW', g:'LW', label:'詞庫造句：'+zh, kind:'talk'}; });
-  H.push({g:'LD', h:'L7 偵探', zh:'小偵探（找規則）', en:'Sentence detective'});
-  DETECT.forEach(x=>C['LD-'+x.id]={L:'LD', g:'LD', label:'小偵探：'+x.fix[0], kind:'fix', rule:x.rule});
-  H.push({g:'LS', h:'L8 分類', zh:'分一分，說理由', en:'Sort & explain'});
-  SORTS.forEach(x=>C['LS-'+x.id]={L:'LS', g:'LS', label:'分一分：'+x.q, kind:'reason'});
-  H.push({g:'LC', h:'L9 比較', zh:'我跟你一樣嗎', en:'Same or different'});
-  COMPARE.forEach(x=>['same','diff'].forEach(k=>C['LC-'+x.id+'-'+k]={L:'LC', g:'LC', label:'比一比：'+x.q+(k==='same'?'（一樣）':'（不一樣）'), kind:'compare'}));
-  H.push({g:'L6', h:'L10 對話', zh:'對話工作坊', en:'Dialogue workshop'});
-  Object.entries(TIERS).forEach(([k,v])=>C['L6-'+k]={L:'L6', g:'L6', label:'對話工作坊（'+v.zh+'）', kind:'talk'});
+  H.push({g:'LB'+uk(), h:'L3 排句子', zh:'排句子', en:'Build the sentence'});
+  BUILD.forEach(x=>{ C['LB-'+x.id]={L:'LB', g:'LB'+uk(), label:'排句子：'+x.w.map(t=>t.split('|')[0]).join('')+x.end, kind:'read'}; ['beg','adv'].forEach(t=>C['LB-'+x.id+'-'+t]={L:'LB', g:'LB', label:'排句子（'+(t==='beg'?'初階':'進階')+'）：'+x.w.map(t2=>t2.split('|')[0]).join('')+x.end, kind:'order'}); });
+  H.push({g:'L3'+uk(), h:'L4 對話', zh:'和文文對話', en:'Conversation with Wenwen'});
+  DIALOG.forEach((t,i)=>C['L3-'+UP()+i]={L:'L3', g:'L3'+uk(), label:'文文：'+S_txt(t.bot(ctx)), kind:t.kind==='react'?'react':'dialog'});
+  H.push({g:'L4'+uk(), h:'L5 說一說', zh:'說一段話', en:'Short talk'});
+  TOPICS.forEach(t=>C['L4-'+t.id]={L:'L4', g:'L4'+uk(), label:strip(t.name), kind:'talk'});
+  if(UNIT==='q2'){ H.push({g:'LW', h:'⭐ 詞庫', zh:'我的詞庫', en:'My word bank'});
+  Object.keys(wordBank().W).forEach(zh=>{ C['LW-'+zh]={L:'LW', g:'LW', label:'詞庫：'+zh, kind:'word'}; C['LW-'+zh+'-s']={L:'LW', g:'LW', label:'詞庫句子：'+zh, kind:'read'}; C['LW-'+zh+'-own']={L:'LW', g:'LW', label:'詞庫造句：'+zh, kind:'talk'}; }); }
+  H.push({g:'LD'+uk(), h:'L7 偵探', zh:'小偵探（找規則）', en:'Sentence detective'});
+  DETECT.forEach(x=>C['LD-'+x.id]={L:'LD', g:'LD'+uk(), label:'小偵探：'+x.fix[0], kind:'fix', rule:x.rule});
+  H.push({g:'LS'+uk(), h:'L8 分類', zh:'分一分，說理由', en:'Sort & explain'});
+  SORTS.forEach(x=>C['LS-'+x.id]={L:'LS', g:'LS'+uk(), label:'分一分：'+x.q, kind:'reason'});
+  H.push({g:'LC'+uk(), h:'L9 比較', zh:'我跟你一樣嗎', en:'Same or different'});
+  COMPARE.forEach(x=>['same','diff'].forEach(k=>C['LC-'+x.id+'-'+k]={L:'LC', g:'LC'+uk(), label:'比一比：'+x.q+(k==='same'?'（一樣）':'（不一樣）'), kind:'compare'}));
+  H.push({g:'L6'+uk(), h:'L10 對話', zh:'對話工作坊', en:'Dialogue workshop'});
+  Object.entries(TIERS).forEach(([k,v])=>C['L6-'+UP()+k]={L:'L6', g:'L6'+uk(), label:'對話工作坊（'+v.zh+'）', kind:'talk'});
   C['L6-line']={L:'L6', g:null, label:'', kind:'dline'};
-  H.push({g:'L7', h:'L11 測驗', zh:'對話測驗', en:'Dialogue test'});
-  C['L7-test']={L:'L7', g:'L7', label:'對話測驗', kind:'test'};
+  H.push({g:'L7'+uk(), h:'L11 測驗', zh:'對話測驗', en:'Dialogue test'});
+  C['L7-'+UP()+'test']={L:'L7', g:'L7'+uk(), label:'對話測驗', kind:'test'};
   C['L7-line']={L:'L7', g:null, label:'', kind:'dline'};
-  H.push({g:'L8', h:'L12 情境', zh:'情境任務', en:'Real-life missions'});
-  SCENES.forEach(x=>C['L8-'+x.id]={L:'L8', g:'L8', label:'情境：'+x.zh, kind:'test'});
+  H.push({g:'L8'+uk(), h:'L12 情境', zh:'情境任務', en:'Real-life missions'});
+  SCENES.forEach(x=>C['L8-'+x.id]={L:'L8', g:'L8'+uk(), label:'情境：'+x.zh, kind:'test'});
   L5.forEach(u=>{
     const g='L5-'+u.id; H.push({g, h:'L6 '+u.name.slice(0,4), zh:'進階閱讀：'+u.name, en:'Reading: '+u.en});
     u.words.forEach((w,i)=>C['L5-'+u.id+'-w'+i]={L:'L5', g, label:w[0], kind:'word', word:w[0]});
     u.paras.forEach((p,i)=>C['L5-'+u.id+'-p'+(i+1)]={L:'L5', g, label:'朗讀第 '+(i+1)+(u.dialog?' 句':' 段'), kind:'read'});
     u.qs.forEach((q,i)=>C['L5-'+u.id+'-q'+(i+1)]={L:'L5', g, label:S_txt(q.q), kind:'q', qtype:q.type});
   });
-  CATALOG=C; HEAT_COLS=H; return C;
 }
 
 function missingParts(target, said){
@@ -3448,7 +3469,7 @@ const ISSUE = {
   'deep:fix':  {zh:'小偵探：句子規則還不清楚', en:'noticing grammar rules', tip:'請學生說出「為什麼錯」，例如：籃球用手，所以是「打」；有「什麼」就不用「嗎」。'},
   'deep:reason':{zh:'說不出分類的理由', en:'explaining reasons for classifying', tip:'用句型框架：「＿＿是／不是＿＿，因為＿＿。」先口頭示範一次。'},
   'deep:compare':{zh:'比較：一樣／不一樣說不清楚', en:'comparing (一樣／不一樣, 都, 可是)', tip:'先看文氏圖中間（都）和兩邊（可是），再練「我跟你一樣，我們都…／我跟你不一樣。我…，可是你…」。'},
-  'word':      {zh:'運動詞語說不出來', en:'saying the sports vocabulary', tip:'先回 Level 1 跟讀詞語，再放進句子。'},
+  'word':      {zh:'詞語說不出來', en:'saying the sports vocabulary', tip:'先回 Level 1 跟讀詞語，再放進句子。'},
   'incomplete':{zh:'句子說不完整', en:'saying complete sentences', tip:'提醒學生「主語＋動詞＋…」整句說完，不要只說一兩個字。'},
   'dialog':    {zh:'對話接不上（聽不懂問題）', en:'understanding questions in conversation', tip:'先聽文文的問題，用「💡 你可以說」的句子回答；老師可先帶全班練問答。'},
   'react':     {zh:'不會回應對方（是喔、真的嗎）', en:'responding with back-channels', tip:'練習「是喔！／真的嗎？／我也是！」接話。'},
@@ -3919,7 +3940,672 @@ function viewTeacher(arg){
   tAuto=setInterval(()=>{ if(tv.tab==='overview') refresh() }, 60000);
 }
 
+/* ============================================================
+   🍜 Q3〈餐廳〉— 第一課 在餐廳點菜（Unit 1）、第二課 在中國餐廳吃飯（Unit 2）
+   依 4LG Q3 課本與習作的單字、句型
+   ============================================================ */
+function buildQ3(){
+  const T = s=>P(s).map(t=>t[0]==='_'?'_':t);          // P() 但 "_" 是空格
+  const it = (id,hz,py,en,e,v,kw)=>({id,hz,py,en,e,v:v||['吃','chī'],kw:kw||[hz]});
+  const EAT=['吃','chī'], DRINK=['喝','hē'];
+
+  /* ---------- 詞語 ---------- */
+  const FOOD1 = [
+    it('chaomian','炒麵','chǎomiàn','fried noodles','🍜',EAT),
+    it('chaofan','炒飯','chǎofàn','fried rice','🍛',EAT),
+    it('baifan','白飯','báifàn','(white) rice','🍚',EAT,['白飯','飯']),
+    it('mian','麵','miàn','noodles','🍝',EAT),
+    it('suanla','酸辣湯','suānlàtāng','hot and sour soup','🥣',DRINK,['酸辣湯','酸辣']),
+    it('tang','湯','tāng','soup','🍲',DRINK),
+    it('rou','肉','ròu','meat','🍖',EAT),
+    it('jirou','雞肉','jīròu','chicken','🍗',EAT),
+    it('niurou','牛肉','niúròu','beef','🥩',EAT),
+    it('zhurou','豬肉','zhūròu','pork','🥓',EAT),
+    it('yu','魚','yú','fish','🐟',EAT),
+    it('qingcai','青菜','qīngcài','vegetables','🥬',EAT),
+    it('tiandian','甜點','tiándiǎn','dessert','🍰',EAT),
+    it('hanbao','漢堡','hànbǎo','hamburger','🍔',EAT),
+    it('shutiao','薯條','shǔtiáo','French fries','🍟',EAT),
+    it('qiaokeli','巧克力','qiǎokèlì','chocolate','🍫',EAT)
+  ];
+  const DRINKS = [
+    it('naicha','珍珠奶茶','zhēnzhū nǎichá','bubble milk tea','🧋',DRINK,['珍珠奶茶','奶茶']),
+    it('kafei','咖啡','kāfēi','coffee','☕',DRINK),
+    it('guozhi','果汁','guǒzhī','juice','🧃',DRINK),
+    it('cha','茶','chá','tea','🍵',DRINK),
+    it('kele','可樂','kělè','cola','🥤',DRINK),
+    it('yinliao','飲料','yǐnliào','drink','🥛',DRINK)
+  ];
+  const REST = [
+    it('huanying','歡迎光臨','huānyíng guānglín','welcome','👋'),
+    it('canting','餐廳','cāntīng','restaurant','🍽️'),
+    it('dianyuan','店員','diànyuán','clerk','🧑‍💼'),
+    it('fuwusheng','服務生','fúwùshēng','waiter','🤵'),
+    it('keren','客人','kèrén','customer','🧑'),
+    it('neiyong','內用','nèiyòng','for here','🪑'),
+    it('waidai','外帶','wàidài','to go','🛍️'),
+    it('caidan','菜單','càidān','menu','📋'),
+    it('dingwei','訂位','dìngwèi','to make a reservation','📞'),
+    it('diancai','點菜','diǎncài','to order (food)','✍️'),
+    it('gen','跟','gēn','to follow','👣'),
+    it('dabao','打包','dǎbāo','to wrap up (to take home)','📦'),
+    it('jiezhang','結帳','jiézhàng','to pay the bill','💳'),
+    it('yigong','一共','yígòng','in total','➕'),
+    it('xiexie','謝謝光臨','xièxie guānglín','thanks for coming','🙏'),
+    it('haishi','還是','háishi','or (in questions)','🔀')
+  ];
+  const TASTE = [
+    it('suan','酸','suān','sour','🍋'),
+    it('tian','甜','tián','sweet','🍬'),
+    it('ku','苦','kǔ','bitter','😖'),
+    it('la','辣','là','spicy','🌶️'),
+    it('xian','鹹','xián','salty','🧂'),
+    it('xiang','香','xiāng','fragrant, smells good','👃'),
+    it('haochi','好吃','hǎochī','tasty','😋')
+  ];
+  const CNFOOD = [
+    it('xiaolongbao','小籠包','xiǎolóngbāo','soup dumplings','🥟',EAT),
+    it('shuijiao','水餃','shuǐjiǎo','dumplings','🥟',EAT),
+    it('danhua','蛋花湯','dànhuātāng','egg drop soup','🥚',DRINK,['蛋花湯','蛋花']),
+    it('fanqie','番茄豆腐','fānqié dòufu','tomato tofu','🍅',EAT,['番茄豆腐','番茄']),
+    it('paigu','排骨麵','páigǔmiàn','pork rib noodles','🍖',EAT,['排骨麵','排骨']),
+    it('niuroumian','牛肉麵','niúròumiàn','beef noodles','🍜',EAT),
+    it('choudoufu','臭豆腐','chòudòufu','stinky tofu','🤢',EAT,['臭豆腐']),
+    it('fenglisu','鳳梨酥','fènglísū','pineapple cake','🍍',EAT,['鳳梨酥','鳳梨']),
+    it('pijiu','啤酒','píjiǔ','beer','🍺',DRINK),
+    it('meiwei','美味','měiwèi','delicious','🤤'),
+    it('tangtang','燙燙的','tàngtàng de','hot (temperature)','🔥',EAT,['燙燙的','燙']),
+    it('yong','用','yòng','to use','👉')
+  ];
+  const TOOLS = [
+    it('panzi','盤子','pánzi','plate','🍽️'),
+    it('wan','碗','wǎn','bowl','🥣'),
+    it('beizi','杯子','bēizi','cup','🥛'),
+    it('chazi','叉子','chāzi','fork','🍴'),
+    it('tangchi','湯匙','tāngchí','spoon','🥄'),
+    it('daozi','刀子','dāozi','knife','🔪'),
+    it('kuaizi','筷子','kuàizi','chopsticks','🥢'),
+    it('canjinzhi','餐巾紙','cānjīnzhǐ','napkin','🧻')
+  ];
+  const MW = [
+    it('yipan','一盤','yì pán','a plate of','🍽️'),
+    it('yiwan','一碗','yì wǎn','a bowl of','🥣'),
+    it('yibei','一杯','yì bēi','a cup of','🥤'),
+    it('yihe','一盒','yì hé','a box of','📦'),
+    it('yiping','一瓶','yì píng','a bottle of','🍾'),
+    it('yizhang','一張','yì zhāng','a piece (sheet) of','📄'),
+    it('yishuang','一雙','yì shuāng','a pair of','🥢')
+  ];
+  const VOCAB_SETS = [
+    {id:'q3food',  name:'食物 Food (U1)', items:FOOD1},
+    {id:'q3drink', name:'飲料 Drinks (U1)', items:DRINKS},
+    {id:'q3rest',  name:'在餐廳 Restaurant (U1)', items:REST},
+    {id:'q3taste', name:'味道 Tastes (U1)', items:TASTE},
+    {id:'q3cn',    name:'中國菜 Chinese food (U2)', items:CNFOOD},
+    {id:'q3tool',  name:'餐具 Tableware (U2)', items:TOOLS},
+    {id:'q3mw',    name:'量詞 Measure words (U2)', items:MW}
+  ];
+  /* 可以點、可以吃喝的東西（＝Q2 的「運動」：對話工作坊、對話測驗、比一比…都用它） */
+  const SPORTS = FOOD1.filter(x=>!['rou','mian','tang'].includes(x.id)).concat(DRINKS.filter(x=>x.id!=='yinliao'), CNFOOD.filter(x=>!['meiwei','tangtang','yong'].includes(x.id)));
+  const SP = Object.fromEntries(FOOD1.concat(DRINKS,CNFOOD,TASTE).map(s=>[s.id,s]));
+
+  /* ---------- Level 2：句型 ---------- */
+  const PATTERNS = [];
+  const pat=(id,name,list)=>{ PATTERNS.push({id, name, items:list.map((x,i)=>Object.assign({id:id+'-'+(i+1)},x))}); };
+  const ORDER_Q=T('請問|qǐng_wèn ， 你|nǐ 要|yào 點|diǎn 什麼|shén_me ？');
+  const order=(e,tk,en,a,aen)=>({q:ORDER_Q, qen:'Excuse me, what would you like to order?', cue:{e, tk:T(tk), en}, frame:T('我|wǒ 要|yào 點|diǎn _ 。'), a:T(a), aen});
+  pat('q3order','❶ 你要點什麼？ (U1)',[
+    order('🍜 ＋ 🍛', '牛肉炒麵|niú_ròu_chǎo_miàn 和|hé 雞肉炒飯|jī_ròu_chǎo_fàn', 'beef fried noodles + chicken fried rice',
+      '我|wǒ 要|yào 點|diǎn 牛肉炒麵|niú_ròu_chǎo_miàn 和|hé 雞肉炒飯|jī_ròu_chǎo_fàn 。', "I'd like beef fried noodles and chicken fried rice."),
+    order('🔥 🥟', '熱熱的|rè_rè_de 小籠包|xiǎo_lóng_bāo', 'nice hot soup dumplings',
+      '我|wǒ 要|yào 點|diǎn 熱熱的|rè_rè_de 小籠包|xiǎo_lóng_bāo 。', "I'd like some nice hot soup dumplings."),
+    order('1️⃣ 🥣', '一碗|yì_wǎn 酸辣湯|suān_là_tāng', 'a bowl of hot and sour soup',
+      '我|wǒ 要|yào 點|diǎn 一碗|yì_wǎn 酸辣湯|suān_là_tāng 。', "I'd like a bowl of hot and sour soup."),
+    order('🤏 🥬', '小盤的|xiǎo_pán_de 炒青菜|chǎo_qīng_cài', 'a small plate of stir-fried vegetables',
+      '我|wǒ 要|yào 點|diǎn 小盤的|xiǎo_pán_de 炒青菜|chǎo_qīng_cài 。', "I'd like a small plate of stir-fried vegetables."),
+    order('🍜 ＋ 🥣', '炒麵|chǎo_miàn 和|hé 酸辣湯|suān_là_tāng', 'fried noodles + hot and sour soup',
+      '我|wǒ 要|yào 點|diǎn 炒麵|chǎo_miàn 和|hé 酸辣湯|suān_là_tāng 。', "I'd like fried noodles and hot and sour soup."),
+    order('3️⃣ 🧋', '三杯|sān_bēi 珍珠奶茶|zhēn_zhū_nǎi_chá', 'three cups of bubble milk tea',
+      '我|wǒ 要|yào 點|diǎn 三杯|sān_bēi 珍珠奶茶|zhēn_zhū_nǎi_chá 。', "I'd like three cups of bubble milk tea."),
+    order('🔝 🍛', '大盤的|dà_pán_de 炒飯|chǎo_fàn', 'a big plate of fried rice',
+      '我|wǒ 要|yào 點|diǎn 大盤的|dà_pán_de 炒飯|chǎo_fàn 。', "I'd like a big plate of fried rice.")
+  ]);
+  const taste=(food,fpy,verb,vpy,e,tk,en,ans,aen)=>({q:T(`${food}|${fpy} ${verb}起來|${vpy}_qǐ_lái 怎麼樣|zěn_me_yàng ？`), qen:`How does it ${verb==='聞'?'smell':'taste'}?`,
+    cue:{e, tk:T(tk), en}, frame:T(`${food}|${fpy} ${verb}起來|${vpy}_qǐ_lái _ 。`), a:T(`${food}|${fpy} ${verb}起來|${vpy}_qǐ_lái ${ans} 。`), aen});
+  pat('q3taste','❷ …起來怎麼樣？ (U1)',[
+    taste('酸辣湯','suān_là_tāng','喝','hē','🥣 🍋🌶️','又|yòu 酸|suān 又|yòu 辣|là','sour and spicy','又|yòu 酸|suān 又|yòu 辣|là','The soup tastes both sour and spicy.'),
+    taste('珍珠奶茶','zhēn_zhū_nǎi_chá','喝','hē','🧋 🍬','甜甜的|tián_tián_de','sweet','甜甜的|tián_tián_de','The bubble tea tastes sweet.'),
+    taste('漢堡','hàn_bǎo','吃','chī','🍔 👃🌶️','又|yòu 香|xiāng 又|yòu 辣|là','tasty-smelling and spicy','又|yòu 香|xiāng 又|yòu 辣|là','The hamburger tastes both savory and spicy.'),
+    taste('玫瑰花','méi_guī_huā','聞','wén','🌹 👃','香香的|xiāng_xiāng_de','smells nice','香香的|xiāng_xiāng_de','The rose smells nice.'),
+    taste('臭豆腐','chòu_dòu_fu','聞','wén','🤢 👃','臭臭的|chòu_chòu_de','smelly','臭臭的|chòu_chòu_de','The stinky tofu smells stinky.'),
+    taste('咖啡','kā_fēi','喝','hē','☕ 😖','苦苦的|kǔ_kǔ_de','bitter','苦苦的|kǔ_kǔ_de','The coffee tastes bitter.'),
+    taste('巧克力','qiǎo_kè_lì','吃','chī','🍫 🍬👃','又|yòu 甜|tián 又|yòu 香|xiāng','sweet and fragrant','又|yòu 甜|tián 又|yòu 香|xiāng','The chocolate tastes sweet and fragrant.')
+  ]);
+  const OR_Q=T('用|yòng 「還是」|「hái_shi」 問|wèn 一個|yí_ge 問題|wèn_tí ！');
+  const orq=(e,tk,en,frame,a,aen)=>({q:OR_Q, qen:'Ask a question with 還是 (or).', cue:{e, tk:T(tk), en}, frame:T(frame), a:T(a), aen, how:'用「還是」問問題 Ask with 還是:'});
+  pat('q3or','❸ …還是…？ (U1)',[
+    orq('🥣 ❓ 🔝 / 🤏','大碗的|dà_wǎn_de 還是|hái_shi 小碗的|xiǎo_wǎn_de','big bowl or small bowl?','請問|qǐng_wèn 你|nǐ 要|yào _ 還是|hái_shi _ ？',
+      '請問|qǐng_wèn 你|nǐ 要|yào 大碗的|dà_wǎn_de 還是|hái_shi 小碗的|xiǎo_wǎn_de ？','Would you like a big bowl or a small bowl?'),
+    orq('🍗 ❓ 🥓','雞肉|jī_ròu 還是|hái_shi 豬肉|zhū_ròu','chicken or pork?','請問|qǐng_wèn 你|nǐ 要|yào _ 還是|hái_shi _ ？',
+      '請問|qǐng_wèn 你|nǐ 要|yào 雞肉|jī_ròu 還是|hái_shi 豬肉|zhū_ròu ？','Would you like chicken or pork?'),
+    orq('🍟 ❓ 🍔','薯條|shǔ_tiáo 還是|hái_shi 漢堡|hàn_bǎo','fries or a hamburger?','請問|qǐng_wèn 你|nǐ 要|yào _ 還是|hái_shi _ ？',
+      '請問|qǐng_wèn 你|nǐ 要|yào 薯條|shǔ_tiáo 還是|hái_shi 漢堡|hàn_bǎo ？','Would you like fries or a hamburger?'),
+    orq('🧃 ❓ 🥤','果汁|guǒ_zhī 還是|hái_shi 可樂|kě_lè','juice or cola?','請問|qǐng_wèn 你|nǐ 要|yào _ 還是|hái_shi _ ？',
+      '請問|qǐng_wèn 你|nǐ 要|yào 果汁|guǒ_zhī 還是|hái_shi 可樂|kě_lè ？','Would you like juice or cola?'),
+    orq('🧃 🔝 / 🤏','大杯|dà_bēi 還是|hái_shi 小杯|xiǎo_bēi 的|de 果汁|guǒ_zhī','a big or small cup of juice?','你|nǐ 要|yào _ 還是|hái_shi _ 的|de 果汁|guǒ_zhī ？',
+      '你|nǐ 要|yào 大杯|dà_bēi 還是|hái_shi 小杯|xiǎo_bēi 的|de 果汁|guǒ_zhī ？','Do you want a big or a small cup of juice?'),
+    orq('👦 🍚 ❓ 🍜','吃飯|chī_fàn 還是|hái_shi 吃麵|chī_miàn','eat rice or noodles?','他|tā 要|yào _ 還是|hái_shi _ ？',
+      '他|tā 要|yào 吃飯|chī_fàn 還是|hái_shi 吃麵|chī_miàn ？','Does he want rice or noodles?'),
+    orq('👦 🇨🇳 ❓ 🇺🇸','中國菜|Zhōng_guó_cài 還是|hái_shi 美國菜|Měi_guó_cài','Chinese food or American food?','哥哥|gē_ge 喜歡|xǐ_huan 吃|chī _ 還是|hái_shi _ ？',
+      '哥哥|gē_ge 喜歡|xǐ_huan 吃|chī 中國菜|Zhōng_guó_cài 還是|hái_shi 美國菜|Měi_guó_cài ？','Does my older brother like Chinese food or American food?'),
+    orq('👦 🍜 🔝 / 🤏','大碗|dà_wǎn 還是|hái_shi 小碗的|xiǎo_wǎn_de 牛肉麵|niú_ròu_miàn','a big or small bowl of beef noodles?','弟弟|dì_di 要|yào _ 還是|hái_shi _ 牛肉麵|niú_ròu_miàn ？',
+      '弟弟|dì_di 要|yào 大碗|dà_wǎn 還是|hái_shi 小碗的|xiǎo_wǎn_de 牛肉麵|niú_ròu_miàn ？','Does my younger brother want a big or a small bowl of beef noodles?')
+  ]);
+  const flow=(q,qen,e,tk,en,frame,a,aen)=>({q:T(q), qen, cue:{e, tk:T(tk), en}, frame:T(frame), a:T(a), aen, how:'你是客人，回答店員 You are the customer. Answer:'});
+  pat('q3flow','❹ 在餐廳點菜、結帳 (U1)',[
+    flow('歡迎光臨|huān_yíng_guāng_lín ， 請問|qǐng_wèn 幾位|jǐ_wèi ？','Welcome! How many people?','🙋 1','一位|yí_wèi','one person','_ 。','一位|yí_wèi 。','One person.'),
+    flow('外帶|wài_dài 還是|hái_shi 內用|nèi_yòng ？','To go or for here?','🪑','內用|nèi_yòng','for here','_ 。','內用|nèi_yòng 。','For here.'),
+    flow('請問|qǐng_wèn 訂位|dìng_wèi 了|le 嗎|ma ？','Do you have a reservation?','📞 ✅','我|wǒ 訂位|dìng_wèi 了|le','I made a reservation','我|wǒ _ 。 我|wǒ 的|de 名字|míng_zi 是|shì _ 。',
+      '我|wǒ 訂位|dìng_wèi 了|le 。 我|wǒ 的|de 名字|míng_zi 是|shì 王大中|Wáng_Dà_zhōng 。','I made a reservation. My name is Wang Dazhong.'),
+    flow('你|nǐ 要不要|yào_bú_yào 點|diǎn 酸辣湯|suān_là_tāng ？','Would you like to order hot and sour soup?','🥣 👍 1️⃣','好|hǎo ， 請給我|qǐng_gěi_wǒ 一碗|yì_wǎn','OK, please give me a bowl','_ ， 請給我|qǐng_gěi_wǒ _ 。',
+      '好|hǎo ， 請給我|qǐng_gěi_wǒ 一碗|yì_wǎn 。','OK, please give me a bowl.'),
+    flow('你|nǐ 要|yào 飲料|yǐn_liào 嗎|ma ？','Would you like a drink?','🧋 🔝 ½🍬 🚫🧊','大杯的|dà_bēi_de 珍珠奶茶|zhēn_zhū_nǎi_chá ， 半糖|bàn_táng 、 不加冰|bù_jiā_bīng','large bubble tea, half sugar, no ice',
+      '請給我|qǐng_gěi_wǒ _ ， 半糖|bàn_táng 、 不加冰|bù_jiā_bīng 。','請給我|qǐng_gěi_wǒ 大杯的|dà_bēi_de 珍珠奶茶|zhēn_zhū_nǎi_chá ， 半糖|bàn_táng 、 不加冰|bù_jiā_bīng 。','A large bubble milk tea, please — half sugar, no ice.'),
+    flow('吃完了|chī_wán_le ！ 你|nǐ 要|yào 跟|gēn 店員|diàn_yuán 說|shuō 什麼|shén_me ？','You are done eating! What do you say to the clerk?','💳 📦 ❓💰','結帳|jié_zhàng 、 打包|dǎ_bāo 、 一共|yí_gòng 多少錢|duō_shao_qián','pay, wrap it up, how much in total',
+      '我|wǒ 要|yào _ ， 這些|zhè_xiē 請|qǐng 幫|bāng 我|wǒ _ 。 一共|yí_gòng _ ？','我|wǒ 要|yào 結帳|jié_zhàng ， 這些|zhè_xiē 請|qǐng 幫|bāng 我|wǒ 打包|dǎ_bāo 。 一共|yí_gòng 多少錢|duō_shao_qián ？',"I'd like to pay. Please wrap these up for me. How much is it in total?"),
+    flow('一共|yí_gòng 七百五十元|qī_bǎi_wǔ_shí_yuán 。','That will be 750 dollars in total.','💵 800','給你|gěi_nǐ 八百元|bā_bǎi_yuán','here is 800 dollars','給你|gěi_nǐ _ 。','給你|gěi_nǐ 八百元|bā_bǎi_yuán 。','Here is 800 dollars.')
+  ]);
+  const merge=(word,wpy,wen,s1,s2,pairEn,a,aen,frame)=>({kind:'merge', q:T(`用|yòng 「${word}」|「${wpy}」 把|bǎ 兩個|liǎng_ge 句子|jù_zi 合成|hé_chéng 一句|yí_jù ！`), qen:`Combine the two sentences into one with ${word} (${wen}).`,
+    pair:T(s1+' '+s2), pairEn, cue:{e:'🔗', tk:T(`${word}|${wpy}`), en:wen}, frame:T(frame), a:T(a), aen, how:'把兩句合成一句，說出來 Say it as ONE sentence:'});
+  pat('q3suoyi','❺ …，所以… (U2)',[
+    merge('所以','suǒ_yǐ','so','弟弟|dì_di 最|zuì 喜歡|xǐ_huan 吃|chī 甜點|tián_diǎn 。','他|tā 點了|diǎn_le 迷你|mí_nǐ 巧克力包|qiǎo_kè_lì_bāo 。','My younger brother loves desserts. He ordered mini chocolate buns.',
+      '弟弟|dì_di 最|zuì 喜歡|xǐ_huan 吃|chī 甜點|tián_diǎn ， 所以|suǒ_yǐ 他|tā 點了|diǎn_le 迷你|mí_nǐ 巧克力包|qiǎo_kè_lì_bāo 。','My younger brother loves desserts, so he ordered mini chocolate buns.','弟弟|dì_di 最|zuì 喜歡|xǐ_huan 吃|chī 甜點|tián_diǎn ， _ 。'),
+    merge('所以','suǒ_yǐ','so','我|wǒ 每天|měi_tiān 早|zǎo 睡|shuì 。','我|wǒ 都|dōu 很|hěn 早|zǎo 起床|qǐ_chuáng 。','I go to bed early every day. I always get up early.',
+      '我|wǒ 每天|měi_tiān 早|zǎo 睡|shuì ， 所以|suǒ_yǐ 我|wǒ 都|dōu 很|hěn 早|zǎo 起床|qǐ_chuáng 。','I go to bed early every day, so I always get up early.','我|wǒ 每天|měi_tiān 早|zǎo 睡|shuì ， _ 。'),
+    merge('所以','suǒ_yǐ','so','小明|Xiǎo_míng 每天|měi_tiān 運動|yùn_dòng 。','他|tā 很|hěn 健康|jiàn_kāng 。','Xiaoming exercises every day. He is very healthy.',
+      '小明|Xiǎo_míng 每天|měi_tiān 運動|yùn_dòng ， 所以|suǒ_yǐ 他|tā 很|hěn 健康|jiàn_kāng 。','Xiaoming exercises every day, so he is very healthy.','小明|Xiǎo_míng 每天|měi_tiān 運動|yùn_dòng ， _ 。'),
+    merge('所以','suǒ_yǐ','so','妹妹|mèi_mei 每天|měi_tiān 看|kàn 中文書|Zhōng_wén_shū 。','她|tā 的|de 中文|Zhōng_wén 很好|hěn_hǎo 。','My younger sister reads Chinese books every day. Her Chinese is very good.',
+      '妹妹|mèi_mei 每天|měi_tiān 看|kàn 中文書|Zhōng_wén_shū ， 所以|suǒ_yǐ 她|tā 的|de 中文|Zhōng_wén 很好|hěn_hǎo 。','My younger sister reads Chinese books every day, so her Chinese is very good.','妹妹|mèi_mei 每天|měi_tiān 看|kàn 中文書|Zhōng_wén_shū ， _ 。'),
+    merge('所以','suǒ_yǐ','so','牛肉麵|niú_ròu_miàn 太|tài 好吃|hǎo_chī 了|le 。','我|wǒ 吃了|chī_le 五碗|wǔ_wǎn 。','The beef noodles were too good. I ate five bowls.',
+      '牛肉麵|niú_ròu_miàn 太|tài 好吃|hǎo_chī 了|le ， 所以|suǒ_yǐ 我|wǒ 吃了|chī_le 五碗|wǔ_wǎn 。','The beef noodles were so good that I ate five bowls.','牛肉麵|niú_ròu_miàn 太|tài 好吃|hǎo_chī 了|le ， _ 。'),
+    merge('所以','suǒ_yǐ','so','珍珠奶茶|zhēn_zhū_nǎi_chá 太|tài 好喝|hǎo_hē 了|le 。','我|wǒ 喝了|hē_le 兩杯|liǎng_bēi 。','The bubble tea was too good. I drank two cups.',
+      '珍珠奶茶|zhēn_zhū_nǎi_chá 太|tài 好喝|hǎo_hē 了|le ， 所以|suǒ_yǐ 我|wǒ 喝了|hē_le 兩杯|liǎng_bēi 。','The bubble tea was so good that I drank two cups.','珍珠奶茶|zhēn_zhū_nǎi_chá 太|tài 好喝|hǎo_hē 了|le ， _ 。'),
+    merge('所以','suǒ_yǐ','so','臭豆腐|chòu_dòu_fu 太|tài 臭|chòu 了|le 。','我|wǒ 不想|bù_xiǎng 吃|chī 。','The stinky tofu is too stinky. I don’t want to eat it.',
+      '臭豆腐|chòu_dòu_fu 太|tài 臭|chòu 了|le ， 所以|suǒ_yǐ 我|wǒ 不想|bù_xiǎng 吃|chī 。','The stinky tofu is too stinky, so I don’t want to eat it.','臭豆腐|chòu_dòu_fu 太|tài 臭|chòu 了|le ， _ 。')
+  ]);
+  pat('q3suiran','❻ 雖然…，可是… (U2)',[
+    merge('雖然…可是','suī_rán_…_kě_shì','although… (still)','小籠包|xiǎo_lóng_bāo 吃起來|chī_qǐ_lái 燙燙的|tàng_tàng_de 。','小籠包|xiǎo_lóng_bāo 很|hěn 好吃|hǎo_chī 。','The soup dumplings are hot. The soup dumplings are tasty.',
+      '小籠包|xiǎo_lóng_bāo 雖然|suī_rán 吃起來|chī_qǐ_lái 燙燙的|tàng_tàng_de ， 可是|kě_shì 很|hěn 好吃|hǎo_chī 。','Although the soup dumplings are hot, they are very tasty.','小籠包|xiǎo_lóng_bāo _ 吃起來|chī_qǐ_lái 燙燙的|tàng_tàng_de ， _ 。'),
+    merge('雖然…可是','suī_rán_…_kě_shì','although… (still)','酸辣湯|suān_là_tāng 喝起來|hē_qǐ_lái 辣辣的|là_là_de 。','我|wǒ 還是|hái_shi 很|hěn 愛|ài 喝|hē 。','Hot and sour soup tastes spicy. I still love drinking it.',
+      '酸辣湯|suān_là_tāng 雖然|suī_rán 喝起來|hē_qǐ_lái 辣辣的|là_là_de ， 可是|kě_shì 我|wǒ 還是|hái_shi 很|hěn 愛|ài 喝|hē 。','Although hot and sour soup tastes spicy, I still love it.','酸辣湯|suān_là_tāng _ 喝起來|hē_qǐ_lái 辣辣的|là_là_de ， _ 。'),
+    merge('雖然…可是','suī_rán_…_kě_shì','although… (still)','巧克力|qiǎo_kè_lì 很|hěn 好吃|hǎo_chī 。','不能|bù_néng 吃|chī 太多|tài_duō 。','Chocolate is tasty. You can’t eat too much.',
+      '巧克力|qiǎo_kè_lì 雖然|suī_rán 很|hěn 好吃|hǎo_chī ， 可是|kě_shì 不能|bù_néng 吃|chī 太多|tài_duō 。','Although chocolate is tasty, you can’t eat too much.','巧克力|qiǎo_kè_lì _ 很|hěn 好吃|hǎo_chī ， _ 。'),
+    merge('雖然…可是','suī_rán_…_kě_shì','although… (still)','上學|shàng_xué 很|hěn 累|lèi 。','可以|kě_yǐ 跟|gēn 同學|tóng_xué 一起|yì_qǐ 玩|wán 。','Going to school is tiring. You can play with classmates.',
+      '雖然|suī_rán 上學|shàng_xué 很|hěn 累|lèi ， 可是|kě_shì 可以|kě_yǐ 跟|gēn 同學|tóng_xué 一起|yì_qǐ 玩|wán 。','Although school is tiring, you can play with your classmates.','_ 上學|shàng_xué 很|hěn 累|lèi ， _ 。'),
+    merge('雖然…可是','suī_rán_…_kě_shì','although… (still)','臭豆腐|chòu_dòu_fu 聞起來|wén_qǐ_lái 臭臭的|chòu_chòu_de 。','爸爸|bà_ba 覺得|jué_de 臭豆腐|chòu_dòu_fu 很|hěn 好吃|hǎo_chī 。','Stinky tofu smells stinky. Dad thinks stinky tofu is tasty.',
+      '雖然|suī_rán 臭豆腐|chòu_dòu_fu 聞起來|wén_qǐ_lái 臭臭的|chòu_chòu_de ， 可是|kě_shì 爸爸|bà_ba 覺得|jué_de 很|hěn 好吃|hǎo_chī 。','Although stinky tofu smells stinky, Dad thinks it is tasty.','_ 臭豆腐|chòu_dòu_fu 聞起來|wén_qǐ_lái 臭臭的|chòu_chòu_de ， _ 。'),
+    merge('雖然…可是','suī_rán_…_kě_shì','although… (still)','飲料|yǐn_liào 很|hěn 好喝|hǎo_hē 。','不能|bù_néng 喝|hē 太多|tài_duō 。','Drinks taste good. You can’t drink too much.',
+      '雖然|suī_rán 飲料|yǐn_liào 很|hěn 好喝|hǎo_hē ， 可是|kě_shì 不能|bù_néng 喝|hē 太多|tài_duō 。','Although drinks taste good, you can’t drink too much.','_ 飲料|yǐn_liào 很|hěn 好喝|hǎo_hē ， _ 。')
+  ]);
+  const yong=(q,qen,e,tk,en,frame,a,aen)=>({q:T(q), qen, cue:{e, tk:T(tk), en}, frame:T(frame), a:T(a), aen});
+  pat('q3yong','❼ 用…（餐具） (U2)',[
+    yong('你|nǐ 用|yòng 什麼|shén_me 吃|chī 牛肉麵|niú_ròu_miàn ？','What do you use to eat beef noodles?','🥢 🍜','筷子|kuài_zi','chopsticks','我|wǒ 用|yòng _ 吃|chī 牛肉麵|niú_ròu_miàn 。','我|wǒ 用|yòng 筷子|kuài_zi 吃|chī 牛肉麵|niú_ròu_miàn 。','I eat beef noodles with chopsticks.'),
+    yong('他|tā 用|yòng 什麼|shén_me 吃|chī 牛排|niú_pái ？','What does he use to eat steak?','🔪 🍴 🥩','刀子|dāo_zi 和|hé 叉子|chā_zi','a knife and a fork','他|tā 用|yòng _ 吃|chī 牛排|niú_pái 。','他|tā 用|yòng 刀子|dāo_zi 和|hé 叉子|chā_zi 吃|chī 牛排|niú_pái 。','He eats steak with a knife and fork.'),
+    yong('你|nǐ 用|yòng 什麼|shén_me 喝|hē 咖啡|kā_fēi ？','What do you use to drink coffee?','🥛 ☕','杯子|bēi_zi','a cup','我|wǒ 用|yòng _ 喝|hē 咖啡|kā_fēi 。','我|wǒ 用|yòng 杯子|bēi_zi 喝|hē 咖啡|kā_fēi 。','I drink coffee from a cup.'),
+    yong('哥哥|gē_ge 用|yòng 什麼|shén_me 喝|hē 湯|tāng ？','What does my older brother use to eat soup?','🥄 🍲','湯匙|tāng_chí','a spoon','哥哥|gē_ge 用|yòng _ 喝|hē 湯|tāng 。','哥哥|gē_ge 用|yòng 湯匙|tāng_chí 喝|hē 湯|tāng 。','My older brother eats soup with a spoon.'),
+    yong('你|nǐ 用|yòng 什麼|shén_me 喝|hē 水|shuǐ ？','What do you use to drink water?','🥛 💧','杯子|bēi_zi','a cup','我|wǒ 用|yòng _ 喝|hē 水|shuǐ 。','我|wǒ 用|yòng 杯子|bēi_zi 喝|hē 水|shuǐ 。','I drink water from a cup.'),
+    yong('弟弟|dì_di 會|huì 用|yòng 筷子|kuài_zi 嗎|ma ？','Can my younger brother use chopsticks?','👦 🥢 ❌','不會|bú_huì 用|yòng 筷子|kuài_zi','can’t use chopsticks','弟弟|dì_di _ ， 所以|suǒ_yǐ 他|tā 用|yòng 湯匙|tāng_chí 和|hé 叉子|chā_zi 。',
+      '弟弟|dì_di 不會|bú_huì 用|yòng 筷子|kuài_zi ， 所以|suǒ_yǐ 他|tā 用|yòng 湯匙|tāng_chí 和|hé 叉子|chā_zi 。','My younger brother can’t use chopsticks, so he uses a spoon and a fork.')
+  ]);
+  const mw=(e,tk,en,frame,a,aen)=>({q:T('跟|gēn 服務生|fú_wù_shēng 說|shuō ： 你|nǐ 要|yào 什麼|shén_me ？'), qen:'Tell the waiter what you want. Use the right measure word!', cue:{e, tk:T(tk), en}, frame:T(frame), a:T(a), aen, how:'用對的量詞 Use the right measure word:'});
+  pat('q3mw','❽ 一盤、一碗、一杯… (U2)',[
+    mw('🥤×1 🍔×1','杯|bēi 、 個|ge','cup, (general)','請給我|qǐng_gěi_wǒ 一 _ 可樂|kě_lè 和|hé 一 _ 漢堡|hàn_bǎo 。','請給我|qǐng_gěi_wǒ 一杯|yì_bēi 可樂|kě_lè 和|hé 一個|yí_ge 漢堡|hàn_bǎo 。','Please give me a cup of cola and a hamburger.'),
+    mw('🍽️×1 🍗','盤|pán','plate','請給我|qǐng_gěi_wǒ 一 _ 炒雞肉|chǎo_jī_ròu 。','請給我|qǐng_gěi_wǒ 一盤|yì_pán 炒雞肉|chǎo_jī_ròu 。','Please give me a plate of stir-fried chicken.'),
+    mw('🍚×6','碗|wǎn','bowl','請給我|qǐng_gěi_wǒ 六 _ 白飯|bái_fàn 。','請給我|qǐng_gěi_wǒ 六碗|liù_wǎn 白飯|bái_fàn 。','Please give me six bowls of rice.'),
+    mw('🍲×1','碗|wǎn','bowl','請給我|qǐng_gěi_wǒ 一 _ 湯|tāng 。','請給我|qǐng_gěi_wǒ 一碗|yì_wǎn 湯|tāng 。','Please give me a bowl of soup.'),
+    mw('🥬×2 🍜×5','盤|pán 、 碗|wǎn','plate, bowl','請給我|qǐng_gěi_wǒ 兩 _ 青菜|qīng_cài 和|hé 五 _ 牛肉麵|niú_ròu_miàn 。','請給我|qǐng_gěi_wǒ 兩盤|liǎng_pán 青菜|qīng_cài 和|hé 五碗|wǔ_wǎn 牛肉麵|niú_ròu_miàn 。','Please give me two plates of vegetables and five bowls of beef noodles.'),
+    mw('🥄×4 🥣×4','個|ge','(general)','請給我|qǐng_gěi_wǒ 四 _ 湯匙|tāng_chí 和|hé 四 _ 碗|wǎn 。','請給我|qǐng_gěi_wǒ 四個|sì_ge 湯匙|tāng_chí 和|hé 四個|sì_ge 碗|wǎn 。','Please give me four spoons and four bowls.'),
+    mw('🥢×1 🧻×2','雙|shuāng 、 張|zhāng','pair, sheet','請給我|qǐng_gěi_wǒ 一 _ 筷子|kuài_zi 和|hé 兩 _ 餐巾紙|cān_jīn_zhǐ 。','請給我|qǐng_gěi_wǒ 一雙|yì_shuāng 筷子|kuài_zi 和|hé 兩張|liǎng_zhāng 餐巾紙|cān_jīn_zhǐ 。','Please give me a pair of chopsticks and two napkins.'),
+    mw('📦×1 🍍','盒|hé','box','媽媽|mā_ma 買了|mǎi_le 一 _ 鳳梨酥|fèng_lí_sū 。','媽媽|mā_ma 買了|mǎi_le 一盒|yì_hé 鳳梨酥|fèng_lí_sū 。','Mom bought a box of pineapple cakes.')
+  ]);
+  const like=(q,qen,e,tk,en,frame,a,aen)=>({q:T(q), qen, cue:{e, tk:T(tk), en}, frame:T(frame), a:T(a), aen});
+  pat('q3like','❾ 你喜歡吃／喝…嗎？ (U2)',[
+    like('你|nǐ 喜歡|xǐ_huan 吃|chī 小籠包|xiǎo_lóng_bāo 嗎|ma ？','Do you like soup dumplings?','🥟 😍','最|zuì 喜歡|xǐ_huan','like the most','我|wǒ _ 吃|chī 小籠包|xiǎo_lóng_bāo 。','我|wǒ 最|zuì 喜歡|xǐ_huan 吃|chī 小籠包|xiǎo_lóng_bāo 。','I like soup dumplings the most.'),
+    like('你|nǐ 喜歡|xǐ_huan 喝|hē 珍珠奶茶|zhēn_zhū_nǎi_chá 嗎|ma ？','Do you like bubble milk tea?','🧋 😄','很|hěn 喜歡|xǐ_huan','really like','我|wǒ _ 喝|hē 珍珠奶茶|zhēn_zhū_nǎi_chá 。','我|wǒ 很|hěn 喜歡|xǐ_huan 喝|hē 珍珠奶茶|zhēn_zhū_nǎi_chá 。','I really like bubble milk tea.'),
+    like('你|nǐ 喜歡|xǐ_huan 吃|chī 牛肉麵|niú_ròu_miàn 嗎|ma ？','Do you like beef noodles?','🍜 🙂','喜歡|xǐ_huan','like','我|wǒ _ 吃|chī 牛肉麵|niú_ròu_miàn 。','我|wǒ 喜歡|xǐ_huan 吃|chī 牛肉麵|niú_ròu_miàn 。','I like beef noodles.'),
+    like('你|nǐ 喜歡|xǐ_huan 吃|chī 青菜|qīng_cài 嗎|ma ？','Do you like vegetables?','🥬 😐','不太|bú_tài 喜歡|xǐ_huan','don’t really like','我|wǒ _ 吃|chī 青菜|qīng_cài 。','我|wǒ 不太|bú_tài 喜歡|xǐ_huan 吃|chī 青菜|qīng_cài 。','I don’t really like vegetables.'),
+    like('你|nǐ 喜歡|xǐ_huan 喝|hē 咖啡|kā_fēi 嗎|ma ？','Do you like coffee?','☕ 🙁','很|hěn 不|bù 喜歡|xǐ_huan','really don’t like','我|wǒ _ 喝|hē 咖啡|kā_fēi 。','我|wǒ 很|hěn 不|bù 喜歡|xǐ_huan 喝|hē 咖啡|kā_fēi 。','I really don’t like coffee.'),
+    like('你|nǐ 喜歡|xǐ_huan 吃|chī 臭豆腐|chòu_dòu_fu 嗎|ma ？','Do you like stinky tofu?','🤢 😫','最|zuì 不|bù 喜歡|xǐ_huan','like the least','我|wǒ _ 吃|chī 臭豆腐|chòu_dòu_fu 。','我|wǒ 最|zuì 不|bù 喜歡|xǐ_huan 吃|chī 臭豆腐|chòu_dòu_fu 。','I like stinky tofu the least.')
+  ]);
+
+  /* ---------- 排句子 ---------- */
+  const BUILD = [
+    {id:'q3b1',  en:'Please give me the menu.', w:['請|qǐng','給|gěi','我|wǒ','菜單|cài_dān'], g:[1,2,1], x:['點|diǎn'], end:'。'},
+    {id:'q3b2',  en:'I want to order a cup of coffee.', w:['我|wǒ','要|yào','點|diǎn','一杯|yì_bēi','咖啡|kā_fēi'], g:[1,2,2], x:['一碗|yì_wǎn'], end:'。'},
+    {id:'q3b3',  en:'How much is a bowl of rice?', w:['一碗|yì_wǎn','飯|fàn','要|yào','多少錢|duō_shao_qián'], g:[2,1,1], x:['一杯|yì_bēi'], end:'？'},
+    {id:'q3b4',  en:'Do you want to eat fish?', w:['你|nǐ','要不要|yào_bú_yào','吃|chī','魚|yú'], g:[1,1,2], x:['嗎|ma'], end:'？'},
+    {id:'q3b5',  en:'Beef noodles taste both salty and spicy.', w:['牛肉麵|niú_ròu_miàn','吃起來|chī_qǐ_lái','又|yòu','鹹|xián','又|yòu','辣|là'], g:[1,1,2,2], x:['喝起來|hē_qǐ_lái'], end:'。'},
+    {id:'q3b6',  en:'Excuse me, what would you like to order?', w:['請問|qǐng_wèn','你|nǐ','要|yào','點|diǎn','什麼|shén_me'], g:[1,1,2,1], x:['嗎|ma'], end:'？'},
+    {id:'q3b7',  en:'How does hot and sour soup taste?', w:['酸辣湯|suān_là_tāng','喝起來|hē_qǐ_lái','怎麼樣|zěn_me_yàng'], g:[1,1,1], x:['吃起來|chī_qǐ_lái'], end:'？'},
+    {id:'q3b8',  en:'Do you want a big cup or a small cup of coffee?', w:['你|nǐ','要|yào','大杯|dà_bēi','還是|hái_shi','小杯|xiǎo_bēi','的|de','咖啡|kā_fēi'], g:[2,3,2], x:['嗎|ma'], end:'？'},
+    {id:'q3b9',  en:'Please give me a bowl of hot and sour soup.', w:['請|qǐng','給|gěi','我|wǒ','一碗|yì_wǎn','酸辣湯|suān_là_tāng'], g:[3,1,1], x:['一盤|yì_pán'], end:'。'},
+    {id:'q3b10', en:'I eat beef noodles with chopsticks.', w:['我|wǒ','用|yòng','筷子|kuài_zi','吃|chī','牛肉麵|niú_ròu_miàn'], g:[1,2,2], x:['喝|hē'], end:'。'},
+    {id:'q3b11', en:'My younger brother can’t use chopsticks.', w:['弟弟|dì_di','不|bú','會|huì','用|yòng','筷子|kuài_zi'], g:[1,2,2], x:['很|hěn'], end:'。'},
+    {id:'q3b12', en:'Soup dumplings taste hot.', w:['小籠包|xiǎo_lóng_bāo','吃起來|chī_qǐ_lái','燙燙的|tàng_tàng_de'], g:[1,1,1], x:['聞起來|wén_qǐ_lái'], end:'。'},
+    {id:'q3b13', en:'The beef noodles were so good that I ate two bowls.', w:['牛肉麵|niú_ròu_miàn','太|tài','好吃|hǎo_chī','了|le','所以|suǒ_yǐ','我|wǒ','吃了|chī_le','兩碗|liǎng_wǎn'], g:[1,3,1,3], x:['可是|kě_shì'], end:'。'},
+    {id:'q3b14', en:'Please give me two pairs of chopsticks.', w:['請|qǐng','給|gěi','我|wǒ','兩雙|liǎng_shuāng','筷子|kuài_zi'], g:[3,1,1], x:['兩張|liǎng_zhāng'], end:'。'},
+    {id:'q3b15', en:'Our whole family likes Chinese food.', w:['我們|wǒ_men','一家人|yì_jiā_rén','都|dōu','喜歡|xǐ_huan','吃|chī','中國菜|Zhōng_guó_cài'], g:[2,1,3], x:['也|yě'], end:'。'},
+    {id:'q3b16', en:'Mom ordered two plates of stir-fried vegetables.', w:['媽媽|mā_ma','點了|diǎn_le','兩盤|liǎng_pán','炒青菜|chǎo_qīng_cài'], g:[1,1,2], x:['兩杯|liǎng_bēi'], end:'。'}
+  ];
+
+  /* ---------- 遊戲區 ---------- */
+  const GAME_SRC=[['l1','📘 Unit 1 點菜'],['l2','📗 Unit 2 中國菜'],['all','📚 All 全部'],['bank','⭐ 全班的詞庫 Class words']];
+  const GAME_POOLS={ l1: FOOD1.concat(DRINKS, REST, TASTE), l2: CNFOOD.concat(TOOLS, MW) };
+
+  return {FOOD1, DRINKS, REST, TASTE, CNFOOD, TOOLS, MW, VOCAB_SETS, SPORTS, SP, PATTERNS, BUILD, GAME_SRC, GAME_POOLS, T, it};
+}
+
+function buildQ3deep(QA){
+  const {T, SP} = QA;
+  const OR_ = W(' / ','');
+  const mwOf = f=> f.mw || (f.v[0]==='喝' ? (/湯/.test(f.hz)?'碗':'杯') : /麵/.test(f.hz) ? '碗' : '盤');
+  const mwPy = m=>({'碗':'wǎn','杯':'bēi','盤':'pán','份':'fèn'})[m]||'';
+  const V = f=>W(f.v[0], f.v[1]);
+  const VQ = f=>W(f.v[0]+'起來', f.v[1]+' qǐlái');
+  const has = (t,re)=>re.test(norm(t||''));
+
+  /* ---------- Level 4：和文文聊天（文文是餐廳的服務生，你是客人） ---------- */
+  const DIALOG = [
+    { bot:c=>T('歡迎光臨|huān_yíng_guāng_lín ！ 請問|qǐng_wèn 幾位|jǐ_wèi ？'), en:()=>'Welcome! How many people?',
+      hint:c=>[...T('一位|yí_wèi 。'),OR_,...T('兩位|liǎng_wèi 。')], check:t=>/位|一|兩|二|三|四|五|[0-9]/.test(t),
+      reply:c=>T('好的|hǎo_de ， 請|qǐng 跟|gēn 我|wǒ 來|lái 。'), ren:'OK, please follow me.' },
+    { bot:c=>T('外帶|wài_dài 還是|hái_shi 內用|nèi_yòng ？'), en:()=>'To go or for here?',
+      hint:c=>[...T('內用|nèi_yòng 。'),OR_,...T('外帶|wài_dài 。')], check:(t,c)=>{ c.out=/外帶|外/.test(t); return /內用|外帶|內|外/.test(t); },
+      reply:c=> c.out ? T('好的|hǎo_de ， 這|zhè 是|shì 菜單|cài_dān 。') : T('好的|hǎo_de ， 請坐|qǐng_zuò ， 這|zhè 是|shì 菜單|cài_dān 。'),
+      ren:c=> c.out ? 'OK, here is the menu.' : 'OK, please sit down. Here is the menu.' },
+    { bot:c=>T('請問|qǐng_wèn ， 你|nǐ 要|yào 點|diǎn 什麼|shén_me ？'), en:()=>'Excuse me, what would you like to order?',
+      hint:c=>T('我|wǒ 要|yào 點|diǎn _ 。'), check:(t,c)=>{ const f=detectSport(t); if(f) c.food=f; return /點|要|請給|我/.test(t)||!!f; },
+      reply:c=>[W('好的','hǎo de'),C,st(c.food),D], ren:c=>`OK, ${c.food.en}.` },
+    { kind:'react', bot:c=>T('我們|wǒ_men 的|de 酸辣湯|suān_là_tāng 很|hěn 有名|yǒu_míng 喔|o ！ 很多|hěn_duō 客人|kè_rén 都|dōu 很|hěn 喜歡|xǐ_huan 。'), en:()=>'Our hot and sour soup is famous! Lots of customers love it.',
+      hint:c=>[...T('真的嗎|zhēn_de_ma ？'),OR_,...T('是喔|shì_o ！'),OR_,...T('聽起來|tīng_qǐ_lái 很|hěn 不錯|bú_cuò ！')],
+      good:['真的','是喔','是哦','哦','喔','不錯','聽起來','好','哇'], bad:['沒關係','不一樣','謝謝光臨'],
+      tip:c=>T('文文|Wén_wen 在|zài 介紹|jiè_shào 好吃|hǎo_chī 的|de 湯|tāng ， 可以|kě_yǐ 說|shuō 「 真的嗎|zhēn_de_ma ？ 」 或|huò 「 聽起來|tīng_qǐ_lái 很|hěn 不錯|bú_cuò ！ 」'),
+      tipEn:'Wenwen is telling you about a famous soup. Try "Really?" or "Sounds good!"',
+      reply:c=>T('對啊|duì_a ！ 酸辣湯|suān_là_tāng 喝起來|hē_qǐ_lái 又|yòu 酸|suān 又|yòu 辣|là ！'), ren:'Yes! It tastes sour and spicy!' },
+    { bot:c=>T('你|nǐ 要不要|yào_bú_yào 點|diǎn 一碗|yì_wǎn 酸辣湯|suān_là_tāng ？'), en:()=>'Would you like a bowl of hot and sour soup?',
+      hint:c=>[...T('好|hǎo ， 請給我|qǐng_gěi_wǒ 一碗|yì_wǎn 。'),OR_,...T('不要|bú_yào ， 謝謝|xiè_xie 。')], check:(t,c)=>{ c.nosoup=/不要|不用|不喝/.test(t); return /好|要|請給|謝謝|可以/.test(t); },
+      reply:c=> c.nosoup ? T('沒問題|méi_wèn_tí 。') : T('好的|hǎo_de ， 一碗|yì_wǎn 酸辣湯|suān_là_tāng 。'), ren:c=> c.nosoup ? 'No problem.' : 'OK, one bowl of hot and sour soup.' },
+    { bot:c=>{ const m=mwOf(c.food); return [W('你','nǐ'),W('的','de'),st(c.food),W('要','yào'),W('大'+m+'的','dà '+mwPy(m)+' de'),W('還是','háishi'),W('小'+m+'的','xiǎo '+mwPy(m)+' de'),Q]; },
+      en:c=>`Do you want a big or a small one (${c.food.en})?`,
+      hint:c=>{ const m=mwOf(c.food); return [W('大'+m+'的','dà '+mwPy(m)+' de'),C,W('謝謝','xièxie'),D]; }, check:(t,c)=>{ c.small=/小/.test(t); return /大|小/.test(t); },
+      reply:c=>T('好的|hǎo_de ， 沒問題|méi_wèn_tí 。'), ren:'OK, no problem.' },
+    { bot:c=>T('你|nǐ 要|yào 喝|hē 什麼|shén_me 飲料|yǐn_liào ？'), en:()=>'What would you like to drink?',
+      hint:c=>T('請給我|qǐng_gěi_wǒ _ 。'), check:(t,c)=>{ const f=detectSport(t); if(f && f.v[0]==='喝') c.drink=f; return /給|要|喝|茶|汁|咖啡|可樂|水|不要|謝謝/.test(t)||!!f; },
+      reply:c=>T('好的|hǎo_de ， 請|qǐng 等|děng 一下|yí_xià 。'), ren:'OK, please wait a moment.' },
+    { bot:c=>[W('這','zhè'),W('是','shì'),W('你','nǐ'),W('的','de'),st(c.food),D,st(c.food),VQ(c.food),W('怎麼樣','zěnmeyàng'),Q], en:c=>`Here is your ${c.food.en}. How does it taste?`,
+      hint:c=>[st(c.food),VQ(c.food),W('又','yòu'),W('香','xiāng'),W('又','yòu'),W('好吃','hǎochī'),D], check:t=>/起來|好吃|好喝|香|甜|辣|酸|鹹|苦|美味|燙|不錯/.test(t),
+      reply:c=>T('太好了|tài_hǎo_le ！'), ren:'Great!' },
+    { kind:'react', bot:c=>T('我|wǒ 最|zuì 喜歡|xǐ_huan 吃|chī 臭豆腐|chòu_dòu_fu ！ 雖然|suī_rán 臭豆腐|chòu_dòu_fu 聞起來|wén_qǐ_lái 臭臭的|chòu_chòu_de ， 可是|kě_shì 吃起來|chī_qǐ_lái 很|hěn 香|xiāng 。'),
+      en:()=>'I love stinky tofu the most! Although it smells stinky, it tastes great.',
+      hint:c=>[...T('真的嗎|zhēn_de_ma ？'),OR_,...T('我|wǒ 跟|gēn 你|nǐ 一樣|yí_yàng ！'),OR_,...T('我|wǒ 跟|gēn 你|nǐ 不一樣|bù_yí_yàng 。')],
+      good:['真的','是喔','是哦','哦','喔','一樣','我也是','原來','不一樣','我也'], bad:['太好了','沒關係','謝謝光臨'],
+      tip:c=>T('文文|Wén_wen 在|zài 說|shuō 她|tā 喜歡|xǐ_huan 的|de 食物|shí_wù ， 可以|kě_yǐ 說|shuō 「 真的嗎|zhēn_de_ma ？ 」 或|huò 「 我|wǒ 跟|gēn 你|nǐ 一樣|yí_yàng ／ 不一樣|bù_yí_yàng 」 。'),
+      tipEn:'Wenwen is telling you what she likes. Try "Really?" or "Same as you / different from you".',
+      reply:(c,said)=> /不一樣|不喜歡|不愛/.test(norm(said||'')) ? T('沒關係|méi_guān_xi ， 每個人|měi_ge_rén 都|dōu 不一樣|bù_yí_yàng ！') : T('哇|wa ， 你|nǐ 也|yě 喜歡|xǐ_huan 嗎|ma ？ 太好了|tài_hǎo_le ！'),
+      ren:(c,said)=> /不一樣|不喜歡|不愛/.test(norm(said||'')) ? "That's OK, everyone is different!" : 'Wow, you like it too? Great!' },
+    { bot:c=>T('這些|zhè_xiē 菜|cài 要不要|yào_bú_yào 打包|dǎ_bāo ？'), en:()=>'Would you like to take these dishes home?',
+      hint:c=>[...T('要|yào ， 請|qǐng 幫|bāng 我|wǒ 打包|dǎ_bāo 。'),OR_,...T('不要|bú_yào ， 謝謝|xiè_xie 。')], check:t=>/要|打包|謝謝|好|不用/.test(t),
+      reply:c=>T('好的|hǎo_de 。'), ren:'OK.' },
+    { bot:c=>T('你|nǐ 要|yào 結帳|jié_zhàng 嗎|ma ？'), en:()=>'Would you like to pay?',
+      hint:c=>T('我|wǒ 要|yào 結帳|jié_zhàng 。 一共|yí_gòng 多少錢|duō_shao_qián ？'), check:t=>/結帳|多少錢|一共|要|好/.test(t),
+      reply:c=>T('一共|yí_gòng 三百五十元|sān_bǎi_wǔ_shí_yuán 。'), ren:'That will be 350 dollars.' },
+    { bot:c=>T('一共|yí_gòng 三百五十元|sān_bǎi_wǔ_shí_yuán ， 謝謝|xiè_xie 。'), en:()=>'350 dollars in total, thank you.',
+      hint:c=>T('給你|gěi_nǐ 四百元|sì_bǎi_yuán 。'), check:t=>/給|元|塊|百/.test(t),
+      reply:c=>T('找你|zhǎo_nǐ 五十元|wǔ_shí_yuán 。 謝謝光臨|xiè_xie_guāng_lín ， 歡迎|huān_yíng 下次|xià_cì 再來|zài_lái ！'), ren:'Here is 50 dollars change. Thanks for coming — come again!' }
+  ];
+
+  /* ---------- Level 5：我來說一說 ---------- */
+  const TOPICS = [
+    {id:'q3fav', name:'我最喜歡的食物 (U1)', e:'🍜', en:'My favorite food',
+     frames:[
+       {tk:T('我|wǒ 最|zuì 喜歡|xǐ_huan 吃|chī ／ 喝|hē _ 。'), en:'I like eating / drinking ___ the most.', re:/最喜歡|最愛/},
+       {tk:T('_ 吃起來|chī_qǐ_lái 又|yòu _ 又|yòu _ 。'), en:'___ tastes both ___ and ___.', re:/起來/},
+       {tk:T('我|wǒ 常常|cháng_cháng 去|qù _ 吃飯|chī_fàn 。'), en:'I often go to ___ to eat.', re:/去|餐廳/},
+       {tk:T('我|wǒ 每次|měi_cì 都|dōu 點|diǎn _ 和|hé _ 。'), en:'I always order ___ and ___.', re:/點/},
+       {tk:T('因為|yīn_wèi _ ， 所以|suǒ_yǐ 我|wǒ 很|hěn 喜歡|xǐ_huan 。'), en:'Because ___, so I like it a lot.', re:/所以|因為/}
+     ]},
+    {id:'q3meal', name:'我去餐廳吃飯 (U2)', e:'🥢', en:'Eating at a restaurant',
+     frames:[
+       {tk:T('_ ， 我|wǒ 和|hé _ 一起|yì_qǐ 去|qù 餐廳|cān_tīng 吃飯|chī_fàn 。'), en:'(When), I went to a restaurant with ___.', re:/一起|餐廳/},
+       {tk:T('我們|wǒ_men 點了|diǎn_le _ 。'), en:'We ordered ___.', re:/點了|點/},
+       {tk:T('_ 吃起來|chī_qǐ_lái ／ 喝起來|hē_qǐ_lái _ 。'), en:'___ tastes ___.', re:/起來/},
+       {tk:T('我|wǒ 用|yòng _ 吃|chī _ 。'), en:'I ate ___ with ___.', re:/用/},
+       {tk:T('雖然|suī_rán _ ， 可是|kě_shì _ 。'), en:'Although ___, ___.', re:/雖然|可是/},
+       {tk:T('_ ， 所以|suǒ_yǐ _ 。'), en:'___, so ___.', re:/所以/}
+     ]}
+  ];
+
+  /* ---------- Level 6：進階挑戰（課本延伸閱讀、習作閱讀理解） ---------- */
+  const L5 = [
+   { id:'q3A', name:'點什錦炒麵', e:'🍜', kind:'對話 Dialogue', en:'Ordering Mixed Fried Noodles', dialog:true,
+     words:[['什錦炒麵','shíjǐn chǎomiàn','mixed fried noodles','🍜'],['海鮮','hǎixiān','seafood','🦐'],['蛋','dàn','egg','🥚'],['食物','shíwù','food','🍱'],
+       ['想','xiǎng','would like to','💭'],['有一點','yǒu yìdiǎn','a little','🤏'],['試一試','shì yí shì','to give it a try','🧪'],['芒果冰','mángguǒ bīng','mango shaved ice','🥭']],
+     paras:[
+       {who:'服務生', av:'🤵', tk:T('請問|qǐng_wèn ， 你們|nǐ_men 想|xiǎng 喝|hē 什麼|shén_me ？'), en:'Excuse me, what would you like to drink?'},
+       {who:'爸爸', av:'👨', tk:T('請給我們|qǐng_gěi_wǒ_men 一杯|yì_bēi 茶|chá 和|hé 兩杯|liǎng_bēi 水|shuǐ 。 謝謝|xiè_xie ！'), en:'Please give us one cup of tea and two glasses of water. Thank you!'},
+       {who:'小紅', av:'👧', tk:T('我|wǒ 想|xiǎng 吃|chī 什錦炒麵|shí_jǐn_chǎo_miàn 。'), en:'I want to eat mixed fried noodles.'},
+       {who:'阿明', av:'👦', tk:T('什錦炒麵|shí_jǐn_chǎo_miàn 裡|lǐ 有|yǒu 什麼|shén_me ？'), en:'What is in the mixed fried noodles?'},
+       {who:'服務生', av:'🤵', tk:T('有|yǒu 豬肉|zhū_ròu 、 海鮮|hǎi_xiān 、 蛋|dàn ， 還有|hái_yǒu 青菜|qīng_cài 。'), en:'There is pork, seafood, egg, and also vegetables.'},
+       {who:'阿明', av:'👦', tk:T('好|hǎo ， 我們|wǒ_men 點|diǎn 什錦炒麵|shí_jǐn_chǎo_miàn 。'), en:"OK, we'll order the mixed fried noodles."},
+       {who:'爸爸', av:'👨', tk:T('阿明|Ā_míng ， 你|nǐ 要|yào 喝|hē 酸辣湯|suān_là_tāng 嗎|ma ？'), en:'Aming, do you want hot and sour soup?'},
+       {who:'阿明', av:'👦', tk:T('我|wǒ 不|bù 喜歡|xǐ_huan 吃|chī 太|tài 辣|là 的|de 食物|shí_wù 。'), en:"I don't like food that's too spicy."},
+       {who:'爸爸', av:'👨', tk:T('酸辣湯|suān_là_tāng 有一點|yǒu_yì_diǎn 酸|suān ， 有一點|yǒu_yì_diǎn 辣|là ， 可是|kě_shì 不會|bú_huì 很|hěn 辣|là 。'), en:"Hot and sour soup is a little sour and a little spicy, but it isn't very spicy."},
+       {who:'阿明', av:'👦', tk:T('好|hǎo ！ 我|wǒ 試一試|shì_yí_shì ！'), en:"OK! I'll give it a try!"},
+       {who:'服務生', av:'🤵', tk:T('要|yào 吃|chī 甜點|tián_diǎn 嗎|ma ？'), en:'Would you like dessert?'},
+       {who:'阿明', av:'👦', tk:T('我|wǒ 要|yào 吃|chī 芒果冰|máng_guǒ_bīng ！'), en:'I want mango shaved ice!'},
+       {who:'小紅', av:'👧', tk:T('芒果冰|máng_guǒ_bīng 好吃|hǎo_chī 嗎|ma ？'), en:'Is mango shaved ice tasty?'},
+       {who:'阿明', av:'👦', tk:T('芒果冰|máng_guǒ_bīng 有一點|yǒu_yì_diǎn 酸|suān ， 有一點|yǒu_yì_diǎn 甜|tián ， 很|hěn 好吃|hǎo_chī 。'), en:"Mango shaved ice is a little sour and a little sweet. It's very tasty."}
+     ],
+     qs:[
+       {type:'find', p:2, q:T('他們|tā_men 喝|hē 什麼|shén_me ？'), en:'What do they drink?', kw:[['茶'],['水']],
+        model:T('他們|tā_men 喝|hē 一杯|yì_bēi 茶|chá 和|hé 兩杯|liǎng_bēi 水|shuǐ 。')},
+       {type:'find', p:5, q:T('什錦炒麵|shí_jǐn_chǎo_miàn 裡|lǐ 有|yǒu 什麼|shén_me ？'), en:'What is in the mixed fried noodles?', kw:[['豬肉','肉'],['海鮮'],['蛋'],['青菜','菜']],
+        model:T('什錦炒麵|shí_jǐn_chǎo_miàn 裡|lǐ 有|yǒu 豬肉|zhū_ròu 、 海鮮|hǎi_xiān 、 蛋|dàn ， 還有|hái_yǒu 青菜|qīng_cài 。')},
+       {type:'find', p:8, q:T('阿明|Ā_míng 不|bù 喜歡|xǐ_huan 什麼樣|shén_me_yàng 的|de 食物|shí_wù ？'), en:'What kind of food does Aming not like?', kw:[['辣']],
+        model:T('阿明|Ā_míng 不|bù 喜歡|xǐ_huan 吃|chī 太|tài 辣|là 的|de 食物|shí_wù 。')},
+       {type:'find', p:9, q:T('酸辣湯|suān_là_tāng 喝起來|hē_qǐ_lái 怎麼樣|zěn_me_yàng ？'), en:'How does hot and sour soup taste?', kw:[['酸'],['辣']],
+        model:T('酸辣湯|suān_là_tāng 有一點|yǒu_yì_diǎn 酸|suān ， 有一點|yǒu_yì_diǎn 辣|là ， 可是|kě_shì 不會|bú_huì 很|hěn 辣|là 。')},
+       {type:'find', p:14, q:T('芒果冰|máng_guǒ_bīng 吃起來|chī_qǐ_lái 怎麼樣|zěn_me_yàng ？'), en:'How does mango shaved ice taste?', kw:[['酸'],['甜'],['好吃']],
+        model:T('芒果冰|máng_guǒ_bīng 有一點|yǒu_yì_diǎn 酸|suān ， 有一點|yǒu_yì_diǎn 甜|tián ， 很|hěn 好吃|hǎo_chī 。')},
+       {type:'think', p:'8、9、10', q:T('阿明|Ā_míng 不|bù 喜歡|xǐ_huan 辣|là ， 為什麼|wèi_shén_me 還是|hái_shi 想|xiǎng 試一試|shì_yí_shì 酸辣湯|suān_là_tāng ？'), en:"Aming doesn't like spicy food. Why does he still want to try the soup?", kw:[['不會很辣','不辣','一點','不會']],
+        model:T('因為|yīn_wèi 爸爸|bà_ba 說|shuō 酸辣湯|suān_là_tāng 有一點|yǒu_yì_diǎn 辣|là ， 可是|kě_shì 不會|bú_huì 很|hěn 辣|là 。')},
+       {type:'you', q:T('你|nǐ 喜歡|xǐ_huan 吃|chī 辣|là 的|de 食物|shí_wù 嗎|ma ？ 為什麼|wèi_shén_me ？'), en:'Do you like spicy food? Why?', kw:[['喜歡','愛'],['因為','所以','起來']],
+        model:T('我|wǒ 不太|bú_tài 喜歡|xǐ_huan 吃|chī 辣|là 的|de 食物|shí_wù ， 因為|yīn_wèi 太|tài 辣|là 的|de 食物|shí_wù 吃起來|chī_qǐ_lái 很|hěn 燙|tàng 。')}
+     ]},
+
+   { id:'q3B', name:'爸爸的生日', e:'🎂', kind:'短文 Story', en:"Dad's Birthday Dinner",
+     words:[['生日','shēngrì','birthday','🎂'],['全家','quánjiā','the whole family','👨‍👩‍👧‍👦'],['晚飯','wǎnfàn','dinner','🌙'],['糖醋魚','tángcù yú','sweet and sour fish','🐟'],
+       ['玉米湯','yùmǐ tāng','corn soup','🌽'],['汽水','qìshuǐ','soda','🥤'],['蛋糕','dàngāo','cake','🍰'],['口味','kǒuwèi','flavor','👅'],
+       ['唱','chàng','to sing','🎤'],['已經','yǐjīng','already','✅'],['一大塊','yí dà kuài','a big piece','🍰']],
+     paras:[
+       {tk:T('我們|wǒ_men 一家人|yì_jiā_rén 都|dōu 喜歡|xǐ_huan 吃|chī 中國菜|Zhōng_guó_cài 。 星期天|xīng_qī_tiān 是|shì 爸爸|bà_ba 的|de 生日|shēng_rì ， 晚上|wǎn_shang 七點|qī_diǎn ， 我們|wǒ_men 全家|quán_jiā 一起|yì_qǐ 去|qù 一家|yì_jiā 中國|Zhōng_guó 餐廳|cān_tīng 吃|chī 晚飯|wǎn_fàn 。'),
+        en:"Our whole family loves Chinese food. Sunday was Dad's birthday. At seven in the evening, our whole family went to a Chinese restaurant for dinner."},
+       {tk:T('我們|wǒ_men 點了|diǎn_le 很多|hěn_duō 菜|cài 。 爸爸|bà_ba 點了|diǎn_le 一盤|yì_pán 炒牛肉|chǎo_niú_ròu ， 媽媽|mā_ma 點了|diǎn_le 兩盤|liǎng_pán 炒青菜|chǎo_qīng_cài ， 我|wǒ 點了|diǎn_le 一盤|yì_pán 又|yòu 酸|suān 又|yòu 甜|tián 的|de 糖醋魚|táng_cù_yú ， 我們|wǒ_men 還|hái 點了|diǎn_le 一碗|yì_wǎn 玉米湯|yù_mǐ_tāng 和|hé 四碗|sì_wǎn 白飯|bái_fàn 。 弟弟|dì_di 只|zhǐ 點了|diǎn_le 一杯|yì_bēi 汽水|qì_shuǐ 。'),
+        en:'We ordered lots of dishes. Dad ordered a plate of stir-fried beef, Mom ordered two plates of stir-fried vegetables, and I ordered a plate of sweet and sour fish. We also ordered a bowl of corn soup and four bowls of rice. My little brother only ordered a soda.'},
+       {tk:T('弟弟|dì_di 不會|bú_huì 用|yòng 筷子|kuài_zi ， 所以|suǒ_yǐ 服務生|fú_wù_shēng 給|gěi 他|tā 湯匙|tāng_chí 、 叉子|chā_zi 和|hé 一個|yí_ge 小盤子|xiǎo_pán_zi 。 我|wǒ 不|bù 喜歡|xǐ_huan 吃|chī 炒牛肉|chǎo_niú_ròu ， 因為|yīn_wèi 炒牛肉|chǎo_niú_ròu 吃起來|chī_qǐ_lái 太|tài 辣|là 了|le 。 玉米湯|yù_mǐ_tāng 喝起來|hē_qǐ_lái 甜甜的|tián_tián_de ， 所以|suǒ_yǐ 我們|wǒ_men 都|dōu 把|bǎ 湯|tāng 喝完|hē_wán 了|le ！'),
+        en:"My little brother can't use chopsticks, so the waiter gave him a spoon, a fork and a small plate. I don't like the stir-fried beef because it's too spicy. The corn soup tasted sweet, so we finished all of it!"},
+       {tk:T('一|yì 吃完|chī_wán 飯|fàn ， 我們|wǒ_men 就|jiù 吃|chī 生日|shēng_rì 蛋糕|dàn_gāo 。 爸爸|bà_ba 喜歡|xǐ_huan 吃|chī 巧克力|qiǎo_kè_lì ， 所以|suǒ_yǐ 我們|wǒ_men 買|mǎi 巧克力|qiǎo_kè_lì 口味|kǒu_wèi 的|de 蛋糕|dàn_gāo 。 雖然|suī_rán 已經|yǐ_jīng 吃了|chī_le 很多|hěn_duō 東西|dōng_xi ， 可是|kě_shì 我|wǒ 還是|hái_shi 吃了|chī_le 一大塊|yí_dà_kuài 蛋糕|dàn_gāo ， 甜甜的|tián_tián_de 真|zhēn 好吃|hǎo_chī ！'),
+        en:"As soon as we finished eating, we had birthday cake. Dad likes chocolate, so we bought a chocolate cake. Although I had already eaten a lot, I still ate a big piece of cake — sweet and so tasty!"}
+     ],
+     qs:[
+       {type:'find', p:1, q:T('他們|tā_men 什麼|shén_me 時候|shí_hou 去|qù 中國|Zhōng_guó 餐廳|cān_tīng 吃飯|chī_fàn ？'), en:'When did they go to the Chinese restaurant?', kw:[['星期天','星期日'],['七點','7點','晚上']],
+        model:T('他們|tā_men 星期天|xīng_qī_tiān 晚上|wǎn_shang 七點|qī_diǎn 去|qù 中國|Zhōng_guó 餐廳|cān_tīng 吃飯|chī_fàn 。')},
+       {type:'find', p:1, q:T('他們|tā_men 為什麼|wèi_shén_me 去|qù 中國|Zhōng_guó 餐廳|cān_tīng 吃飯|chī_fàn ？'), en:'Why did they go to the Chinese restaurant?', kw:[['生日']],
+        model:T('因為|yīn_wèi 星期天|xīng_qī_tiān 是|shì 爸爸|bà_ba 的|de 生日|shēng_rì 。')},
+       {type:'find', p:2, q:T('媽媽|mā_ma 點了|diǎn_le 什麼|shén_me 菜|cài ？'), en:'What did Mom order?', kw:[['青菜'],['兩盤','二盤','2盤']],
+        model:T('媽媽|mā_ma 點了|diǎn_le 兩盤|liǎng_pán 炒青菜|chǎo_qīng_cài 。')},
+       {type:'find', p:3, q:T('炒牛肉|chǎo_niú_ròu 吃起來|chī_qǐ_lái 怎麼樣|zěn_me_yàng ？'), en:'How does the stir-fried beef taste?', kw:[['辣']],
+        model:T('炒牛肉|chǎo_niú_ròu 吃起來|chī_qǐ_lái 太|tài 辣|là 了|le 。')},
+       {type:'think', p:3, q:T('為什麼|wèi_shén_me 服務生|fú_wù_shēng 給|gěi 弟弟|dì_di 湯匙|tāng_chí 和|hé 叉子|chā_zi ？'), en:'Why did the waiter give the little brother a spoon and a fork?', kw:[['不會'],['筷子']],
+        model:T('因為|yīn_wèi 弟弟|dì_di 不會|bú_huì 用|yòng 筷子|kuài_zi 。')},
+       {type:'think', p:'3、4', q:T('他們|tā_men 為什麼|wèi_shén_me 把|bǎ 玉米湯|yù_mǐ_tāng 喝完|hē_wán 了|le ？'), en:'Why did they finish the corn soup?', kw:[['甜']],
+        model:T('因為|yīn_wèi 玉米湯|yù_mǐ_tāng 喝起來|hē_qǐ_lái 甜甜的|tián_tián_de 。')},
+       {type:'you', q:T('你|nǐ 生日|shēng_rì 的|de 時候|shí_hou ， 想|xiǎng 去|qù 哪裡|nǎ_lǐ 吃飯|chī_fàn ？ 想|xiǎng 點|diǎn 什麼|shén_me ？'), en:'On your birthday, where do you want to eat? What do you want to order?', kw:[['去','餐廳'],['點','吃','喝']],
+        model:T('我|wǒ 生日|shēng_rì 的|de 時候|shí_hou 想|xiǎng 去|qù 中國|Zhōng_guó 餐廳|cān_tīng ， 我|wǒ 想|xiǎng 點|diǎn 小籠包|xiǎo_lóng_bāo 和|hé 牛肉麵|niú_ròu_miàn 。')}
+     ]},
+
+   { id:'q3C', name:'台灣小吃', e:'🍢', kind:'短文 Story', en:'Taiwanese Snacks',
+     words:[['小吃','xiǎochī','snacks, street food','🍢'],['炒米粉','chǎo mǐfěn','fried rice noodles','🍝'],['滷肉飯','lǔròufàn','braised pork rice','🍚'],['綠綠的','lǜlǜ de','green','🟢'],
+       ['長長的','chángcháng de','long','📏'],['看起來','kàn qǐlái','to look (like)','👀'],['但是','dànshì','but','↔️'],['請','qǐng','to treat (someone)','🎁']],
+     paras:[
+       {tk:T('昨天|zuó_tiān 是|shì 二月|èr_yuè 二十四日|èr_shí_sì_rì 星期一|xīng_qī_yī 。 上|shàng 中文課|Zhōng_wén_kè 的|de 時候|shí_hou ， 老師|lǎo_shī 請|qǐng 我們|wǒ_men 吃|chī 台灣|Tái_wān 小吃|xiǎo_chī 。 我們|wǒ_men 用|yòng 筷子|kuài_zi 吃了|chī_le 炒米粉|chǎo_mǐ_fěn 、 滷肉飯|lǔ_ròu_fàn 和|hé 牛肉麵|niú_ròu_miàn 。'),
+        en:'Yesterday was Monday, February 24th. In Chinese class, the teacher treated us to Taiwanese snacks. We used chopsticks to eat fried rice noodles, braised pork rice and beef noodles.'},
+       {tk:T('炒米粉|chǎo_mǐ_fěn 裡|lǐ 有|yǒu 綠綠的|lǜ_lǜ_de 青菜|qīng_cài 和|hé 長長的|cháng_cháng_de 米粉|mǐ_fěn ， 雖然|suī_rán 看起來|kàn_qǐ_lái 不太|bú_tài 好吃|hǎo_chī ， 可是|kě_shì 吃起來|chī_qǐ_lái 又|yòu 香|xiāng 又|yòu 美味|měi_wèi ， 我|wǒ 吃了|chī_le 兩盤|liǎng_pán 炒米粉|chǎo_mǐ_fěn 。'),
+        en:"The fried rice noodles had green vegetables and long rice noodles. Although they didn't look very tasty, they tasted fragrant and delicious — I ate two plates!"},
+       {tk:T('滷肉飯|lǔ_ròu_fàn 吃起來|chī_qǐ_lái 有點|yǒu_diǎn 鹹|xián ， 但是|dàn_shì 很|hěn 香|xiāng 。 我|wǒ 不太|bú_tài 喜歡|xǐ_huan 吃|chī 牛肉麵|niú_ròu_miàn ， 因為|yīn_wèi 牛肉麵|niú_ròu_miàn 吃起來|chī_qǐ_lái 燙燙的|tàng_tàng_de 、 辣辣的|là_là_de 。'),
+        en:"The braised pork rice tasted a little salty, but very fragrant. I don't really like beef noodles, because they taste hot and spicy."}
+     ],
+     qs:[
+       {type:'find', p:1, q:T('他|tā 什麼|shén_me 時候|shí_hou 吃了|chī_le 台灣|Tái_wān 小吃|xiǎo_chī ？'), en:'When did he eat Taiwanese snacks?', kw:[['二月二十四','2月24','二十四','24'],['星期一']],
+        model:T('他|tā 二月|èr_yuè 二十四日|èr_shí_sì_rì 星期一|xīng_qī_yī 吃了|chī_le 台灣|Tái_wān 小吃|xiǎo_chī 。')},
+       {type:'find', p:1, q:T('誰|shéi 請|qǐng 他|tā 吃|chī 台灣|Tái_wān 小吃|xiǎo_chī ？'), en:'Who treated him to Taiwanese snacks?', kw:[['老師']],
+        model:T('老師|lǎo_shī 請|qǐng 他|tā 吃|chī 台灣|Tái_wān 小吃|xiǎo_chī 。')},
+       {type:'find', p:1, q:T('他|tā 吃了|chī_le 什麼|shén_me ？'), en:'What did he eat?', kw:[['米粉'],['滷肉飯','肉飯'],['牛肉麵']],
+        model:T('他|tā 吃了|chī_le 炒米粉|chǎo_mǐ_fěn 、 滷肉飯|lǔ_ròu_fàn 和|hé 牛肉麵|niú_ròu_miàn 。')},
+       {type:'find', p:2, q:T('炒米粉|chǎo_mǐ_fěn 裡|lǐ 有|yǒu 什麼|shén_me ？'), en:'What is in the fried rice noodles?', kw:[['青菜','菜'],['米粉']],
+        model:T('炒米粉|chǎo_mǐ_fěn 裡|lǐ 有|yǒu 綠綠的|lǜ_lǜ_de 青菜|qīng_cài 和|hé 長長的|cháng_cháng_de 米粉|mǐ_fěn 。')},
+       {type:'find', p:3, q:T('滷肉飯|lǔ_ròu_fàn 吃起來|chī_qǐ_lái 怎麼樣|zěn_me_yàng ？'), en:'How does braised pork rice taste?', kw:[['鹹'],['香']],
+        model:T('滷肉飯|lǔ_ròu_fàn 吃起來|chī_qǐ_lái 有點|yǒu_diǎn 鹹|xián ， 但是|dàn_shì 很|hěn 香|xiāng 。')},
+       {type:'think', p:3, q:T('他|tā 為什麼|wèi_shén_me 不太|bú_tài 喜歡|xǐ_huan 吃|chī 牛肉麵|niú_ròu_miàn ？'), en:"Why doesn't he really like beef noodles?", kw:[['燙'],['辣']],
+        model:T('因為|yīn_wèi 牛肉麵|niú_ròu_miàn 吃起來|chī_qǐ_lái 燙燙的|tàng_tàng_de 、 辣辣的|là_là_de 。')},
+       {type:'you', q:T('你|nǐ 吃過|chī_guo 什麼|shén_me 台灣|Tái_wān 小吃|xiǎo_chī ？ 吃起來|chī_qǐ_lái 怎麼樣|zěn_me_yàng ？'), en:'What Taiwanese snacks have you tried? How did they taste?', kw:[['小籠包','牛肉麵','臭豆腐','滷肉飯','奶茶','鳳梨酥','水餃','米粉','吃過','吃'],['起來','好吃','香','甜','辣','鹹','美味']],
+        model:T('我|wǒ 吃過|chī_guo 小籠包|xiǎo_lóng_bāo ， 小籠包|xiǎo_lóng_bāo 吃起來|chī_qǐ_lái 燙燙的|tàng_tàng_de ， 可是|kě_shì 很|hěn 好吃|hǎo_chī 。')}
+     ]},
+
+   { id:'q3D', name:'晚餐吃什麼？', e:'🍽️', kind:'對話 Dialogue', en:"What's for Dinner?", dialog:true,
+     words:[['晚餐','wǎncān','dinner','🍽️'],['餓','è','hungry','😫'],['好久','hǎojiǔ','a long time','⏳'],['包子','bāozi','steamed bun','🥟'],
+       ['買','mǎi','to buy','🛒'],['做','zuò','to make, to cook','👩‍🍳'],['誰','shéi','who','❓'],['健康','jiànkāng','healthy','💪']],
+     paras:[
+       {who:'亞力', av:'👦', tk:T('媽媽|mā_ma ， 今天|jīn_tiān 晚餐|wǎn_cān 吃|chī 什麼|shén_me ？ 我|wǒ 好|hǎo 餓|è ！'), en:"Mom, what's for dinner today? I'm so hungry!"},
+       {who:'媽媽', av:'👩', tk:T('今天|jīn_tiān 晚餐|wǎn_cān 吃|chī 牛肉麵|niú_ròu_miàn ， 好不好|hǎo_bù_hǎo ？'), en:"We're having beef noodles for dinner today, OK?"},
+       {who:'亞力', av:'👦', tk:T('好啊|hǎo_a ！ 好久|hǎo_jiǔ 沒有|méi_yǒu 吃|chī 牛肉麵|niú_ròu_miàn 了|le 。'), en:"Sure! I haven't had beef noodles in a long time."},
+       {who:'可莉', av:'👧', tk:T('可是|kě_shì 我|wǒ 想|xiǎng 吃|chī 包子|bāo_zi 。'), en:'But I want steamed buns.'},
+       {who:'媽媽', av:'👩', tk:T('好|hǎo ！ 今天|jīn_tiān 晚餐|wǎn_cān 吃|chī 牛肉麵|niú_ròu_miàn 和|hé 包子|bāo_zi 。'), en:"OK! Today's dinner is beef noodles and steamed buns."},
+       {who:'可莉', av:'👧', tk:T('晚餐|wǎn_cān 有|yǒu 小籠包|xiǎo_lóng_bāo 嗎|ma ？'), en:'Are there soup dumplings for dinner?'},
+       {who:'媽媽', av:'👩', tk:T('沒有|méi_yǒu ， 我|wǒ 明天|míng_tiān 去|qù 買|mǎi 。'), en:"No, I'll go buy some tomorrow."},
+       {who:'媽媽', av:'👩', tk:T('牛肉麵|niú_ròu_miàn 吃起來|chī_qǐ_lái 怎麼樣|zěn_me_yàng ？'), en:'How do the beef noodles taste?'},
+       {who:'亞力', av:'👦', tk:T('很|hěn 好吃|hǎo_chī ， 我|wǒ 最|zuì 愛|ài 吃|chī 媽媽|mā_ma 做|zuò 的|de 牛肉麵|niú_ròu_miàn 。'), en:"Very tasty. I love Mom's beef noodles the most."},
+       {who:'可莉', av:'👧', tk:T('我|wǒ 覺得|jué_de 很|hěn 好吃|hǎo_chī ， 可是|kě_shì 有一點|yǒu_yì_diǎn 辣|là ， 我|wǒ 要|yào 喝|hē 水|shuǐ 。'), en:"I think it's tasty, but a little spicy. I need some water."},
+       {who:'媽媽', av:'👩', tk:T('你們|nǐ_men 試一試|shì_yí_shì 這個|zhè_ge 包子|bāo_zi 。'), en:'Try this steamed bun.'},
+       {who:'亞力', av:'👦', tk:T('這個|zhè_ge 包子|bāo_zi 吃起來|chī_qǐ_lái 好|hǎo 燙|tàng ！'), en:'This bun is so hot!'},
+       {who:'可莉', av:'👧', tk:T('包子|bāo_zi 是|shì 誰|shéi 做|zuò 的|de ？'), en:'Who made the buns?'},
+       {who:'媽媽', av:'👩', tk:T('包子|bāo_zi 是|shì 我|wǒ 做|zuò 的|de 。'), en:'I made them.'},
+       {who:'可莉', av:'👧', tk:T('媽媽|mā_ma 做|zuò 的|de 菜|cài 又|yòu 健康|jiàn_kāng 又|yòu 好吃|hǎo_chī ！'), en:"Mom's cooking is both healthy and tasty!"}
+     ],
+     qs:[
+       {type:'find', p:5, q:T('今天|jīn_tiān 晚餐|wǎn_cān 吃|chī 什麼|shén_me ？'), en:"What's for dinner today?", kw:[['牛肉麵'],['包子']],
+        model:T('今天|jīn_tiān 晚餐|wǎn_cān 吃|chī 牛肉麵|niú_ròu_miàn 和|hé 包子|bāo_zi 。')},
+       {type:'find', p:10, q:T('可莉|Kě_lì 覺得|jué_de 牛肉麵|niú_ròu_miàn 吃起來|chī_qǐ_lái 怎麼樣|zěn_me_yàng ？'), en:'How does Keli think the beef noodles taste?', kw:[['好吃'],['辣']],
+        model:T('可莉|Kě_lì 覺得|jué_de 很|hěn 好吃|hǎo_chī ， 可是|kě_shì 有一點|yǒu_yì_diǎn 辣|là 。')},
+       {type:'find', p:12, q:T('亞力|Yà_lì 覺得|jué_de 包子|bāo_zi 怎麼樣|zěn_me_yàng ？'), en:'What does Yali think of the buns?', kw:[['燙']],
+        model:T('亞力|Yà_lì 覺得|jué_de 包子|bāo_zi 吃起來|chī_qǐ_lái 好|hǎo 燙|tàng 。')},
+       {type:'find', p:15, q:T('可莉|Kě_lì 覺得|jué_de 媽媽|mā_ma 做|zuò 的|de 菜|cài 怎麼樣|zěn_me_yàng ？'), en:"What does Keli think of Mom's cooking?", kw:[['健康'],['好吃']],
+        model:T('可莉|Kě_lì 覺得|jué_de 媽媽|mā_ma 做|zuò 的|de 菜|cài 又|yòu 健康|jiàn_kāng 又|yòu 好吃|hǎo_chī 。')},
+       {type:'think', p:10, q:T('可莉|Kě_lì 吃|chī 牛肉麵|niú_ròu_miàn 的|de 時候|shí_hou ， 為什麼|wèi_shén_me 要|yào 喝|hē 水|shuǐ ？'), en:'Why does Keli need water while eating the beef noodles?', kw:[['辣']],
+        model:T('因為|yīn_wèi 牛肉麵|niú_ròu_miàn 有一點|yǒu_yì_diǎn 辣|là 。')},
+       {type:'you', q:T('你|nǐ 最|zuì 愛|ài 吃|chī 誰|shéi 做|zuò 的|de 菜|cài ？ 為什麼|wèi_shén_me ？'), en:"Whose cooking do you love the most? Why?", kw:[['做'],['因為','好吃','健康','起來']],
+        model:T('我|wǒ 最|zuì 愛|ài 吃|chī 奶奶|nǎi_nai 做|zuò 的|de 菜|cài ， 因為|yīn_wèi 奶奶|nǎi_nai 做|zuò 的|de 菜|cài 又|yòu 香|xiāng 又|yòu 好吃|hǎo_chī 。')}
+     ]}
+  ];
+
+  /* ---------- Level 7：小偵探 ---------- */
+  const DETECT = [
+    {id:'q3d1', no:/吃珍珠|吃奶茶/, rule:'verb', toks:['我|wǒ','喜歡|xǐ_huan','吃|chī','珍珠奶茶|zhēn_zhū_nǎi_chá','。'], bad:[2], fix:['我喜歡喝珍珠奶茶。'],
+     why:'珍珠奶茶是飲料，要用「喝」：喝珍珠奶茶。', whyEn:'Bubble tea is a drink, so use 喝.'},
+    {id:'q3d2', no:/喝炒飯/, rule:'verb', toks:['你|nǐ','要|yào','喝|hē','炒飯|chǎo_fàn','嗎|ma','？'], bad:[2], fix:['你要吃炒飯嗎？'],
+     why:'炒飯是用「吃」的，不是「喝」：吃炒飯。', whyEn:'Fried rice is eaten: 吃炒飯.'},
+    {id:'q3d3', no:/湯吃起來/, rule:'qilai', toks:['酸辣湯|suān_là_tāng','吃起來|chī_qǐ_lái','又|yòu','酸|suān','又|yòu','辣|là','。'], bad:[1], fix:['酸辣湯喝起來又酸又辣。'],
+     why:'湯是用喝的，要說「喝起來」。', whyEn:'Soup is drunk, so say 喝起來.'},
+    {id:'q3d4', no:/花吃起來|花喝起來/, rule:'qilai', toks:['玫瑰花|méi_guī_huā','吃起來|chī_qǐ_lái','香香的|xiāng_xiāng_de','。'], bad:[1], fix:['玫瑰花聞起來香香的。'],
+     why:'花不能吃，是用鼻子聞的：聞起來香香的。', whyEn:'You smell a rose, not eat it: 聞起來.'},
+    {id:'q3d5', no:/吃得燙/, rule:'qilai', toks:['小籠包|xiǎo_lóng_bāo','吃|chī','得|de','燙燙的|tàng_tàng_de','。'], bad:[1,2], fix:['小籠包吃起來燙燙的。'],
+     why:'說食物的味道、感覺，要用「吃起來」，不是「吃得」。', whyEn:'To describe how food tastes or feels, use 吃起來, not 吃得.'},
+    {id:'q3d6', no:/一杯牛肉麵/, rule:'mw', toks:['請|qǐng','給|gěi','我|wǒ','一杯|yì_bēi','牛肉麵|niú_ròu_miàn','。'], bad:[3], fix:['請給我一碗牛肉麵。'],
+     why:'牛肉麵裝在碗裡，要說「一碗」。', whyEn:'Beef noodles come in a bowl: 一碗.'},
+    {id:'q3d7', no:/個筷子/, rule:'mw', toks:['服務生|fú_wù_shēng','，','請|qǐng','給|gěi','我|wǒ','一個|yí_ge','筷子|kuài_zi','。'], bad:[5], fix:['服務生，請給我一雙筷子。'],
+     why:'筷子是兩根一起用的，要說「一雙筷子」。', whyEn:'Chopsticks come in pairs: 一雙筷子.'},
+    {id:'q3d8', no:/碗珍珠|碗奶茶/, rule:'mw', toks:['我|wǒ','要|yào','兩碗|liǎng_wǎn','珍珠奶茶|zhēn_zhū_nǎi_chá','。'], bad:[2], fix:['我要兩杯珍珠奶茶。'],
+     why:'飲料裝在杯子裡，要說「兩杯」。', whyEn:'Drinks come in cups: 兩杯.'},
+    {id:'q3d9', no:/還是.*嗎/, rule:'or', toks:['你|nǐ','要|yào','大碗的|dà_wǎn_de','還是|hái_shi','小碗的|xiǎo_wǎn_de','嗎|ma','？'], bad:[5], fix:['你要大碗的還是小碗的？'],
+     why:'用「還是」已經是問句了，不用再加「嗎」。', whyEn:'還是 already makes it a question — drop 嗎.'},
+    {id:'q3d10', no:/所以很好吃/, rule:'suiran', toks:['雖然|suī_rán','臭豆腐|chòu_dòu_fu','很|hěn','臭|chòu','，','所以|suǒ_yǐ','很|hěn','好吃|hǎo_chī','。'], bad:[5], fix:['雖然臭豆腐很臭，可是很好吃。'],
+     why:'「雖然」要跟「可是」一起用：雖然…，可是…。', whyEn:'雖然 goes with 可是: 雖然…，可是….'},
+    {id:'q3d11', no:/可是我吃了/, rule:'suoyi', toks:['牛肉麵|niú_ròu_miàn','太|tài','好吃|hǎo_chī','了|le','，','可是|kě_shì','我|wǒ','吃了|chī_le','五碗|wǔ_wǎn','。'], bad:[5], fix:['牛肉麵太好吃了，所以我吃了五碗。'],
+     why:'因為太好吃，結果吃了五碗，要用「所以」。', whyEn:'It was so tasty that he ate five bowls — that’s a result, so use 所以.'},
+    {id:'q3d12', no:/麵用筷子/, rule:'yong', toks:['我|wǒ','吃|chī','牛肉麵|niú_ròu_miàn','用|yòng','筷子|kuài_zi','。'], bad:[3,4], fix:['我用筷子吃牛肉麵。'],
+     why:'中文要先說「用什麼」，再說「做什麼」：我用筷子吃牛肉麵。', whyEn:'In Chinese, the tool comes first: 用筷子 + 吃牛肉麵.'}
+  ];
+  const DRULE = {verb:['🍽️ 吃還是喝','Eat or drink?'], qilai:['👅「…起來」','吃起來 / 喝起來 / 聞起來'], mw:['🥣 量詞','Measure words'], or:['❓「還是」問句','Questions with 還是'], suiran:['🔄 雖然…可是…','Although…'], suoyi:['➡️「所以」','So…'], yong:['🥢「用」','用 + tool + verb']};
+
+  /* ---------- Level 8：分一分，說理由 ---------- */
+  const SORTS = [
+    {id:'q3eat', q:'用「吃」的還是用「喝」的？', qEn:'Eat 吃 or drink 喝?', bins:[['用「吃」的','We eat it: 吃'],['用「喝」的','We drink it: 喝']],
+     cards:{chaofan:0, xiaolongbao:0, jirou:0, qingcai:0, shuijiao:0, naicha:1, kafei:1, guozhi:1, suanla:1, danhua:1},
+     frame:'＿＿是用「吃／喝」的，因為＿＿。', frameEn:'We eat / drink ___ because ___.', model:'酸辣湯是用喝的，因為酸辣湯是湯。', need:[/吃|喝/]},
+    {id:'q3bowl', q:'一碗還是一盤？', qEn:'A bowl or a plate?', bins:[['一碗＿＿','a bowl of'],['一盤＿＿','a plate of']],
+     cards:{niuroumian:0, suanla:0, baifan:0, paigu:0, danhua:0, qingcai:1, yu:1, fanqie:1, shuijiao:1, jirou:1},
+     frame:'我們說「一＿＿＿＿」，因為＿＿。', frameEn:'We say 一碗 / 一盤 ___ because ___.', model:'我們說一碗牛肉麵，因為牛肉麵有湯。', need:[/碗|盤/]},
+    {id:'q3sweet', q:'甜甜的還是辣辣的？', qEn:'Sweet or spicy?', bins:[['甜甜的','Sweet'],['辣辣的','Spicy']],
+     cards:{naicha:0, fenglisu:0, qiaokeli:0, tiandian:0, guozhi:0, suanla:1, niuroumian:1, hanbao:1},
+     frame:'＿＿吃起來／喝起來甜甜的（辣辣的），因為＿＿。', frameEn:'___ tastes sweet / spicy because ___.', model:'珍珠奶茶喝起來甜甜的，因為珍珠奶茶裡有糖。', need:[/起來|甜|辣/]},
+    {id:'q3me', q:'你喜歡還是不喜歡？（沒有標準答案）', qEn:'Do YOU like it? (No right answer)', bins:[['我喜歡','I like it'],['我不喜歡','I don’t like it']],
+     cards:{choudoufu:null, xiaolongbao:null, kafei:null, qingcai:null, niuroumian:null, naicha:null, yu:null, suanla:null}, open:true,
+     frame:'我（不）喜歡吃／喝＿＿，因為＿＿。', frameEn:'I (don’t) like ___ because ___.', model:'我不喜歡吃臭豆腐，因為臭豆腐聞起來臭臭的。', need:[/喜歡/]}
+  ];
+
+  /* ---------- Level 9：我跟你一樣嗎？ ---------- */
+  const CMP_FOOD=['xiaolongbao','niuroumian','chaofan','chaomian','shuijiao','jirou','yu','qingcai','choudoufu','hanbao','shutiao','tiandian'];
+  const CMP_DRINK=['naicha','kafei','guozhi','cha','kele','suanla','danhua'];
+  const COMPARE = [
+    {id:'q3like', q:'你喜歡吃什麼？', qEn:'What foods do you like?', verb:'喜歡吃', ids:CMP_FOOD,
+     same:a=>`我跟你一樣，我們都喜歡吃${a}。`, diff:(a,b)=>`我跟你不一樣。我喜歡吃${a}，可是你喜歡吃${b}。`},
+    {id:'q3drink', q:'你喜歡喝什麼？', qEn:'What drinks do you like?', verb:'喜歡喝', ids:CMP_DRINK,
+     same:a=>`我跟你一樣，我們都喜歡喝${a}。`, diff:(a,b)=>`我跟你不一樣。我喜歡喝${a}，可是你喜歡喝${b}。`},
+    {id:'q3no', q:'你不喜歡吃什麼？', qEn:'What foods don’t you like?', verb:'不喜歡吃', ids:CMP_FOOD,
+     same:a=>`我跟你一樣，我們都不喜歡吃${a}。`, diff:(a,b)=>`我跟你不一樣。我不喜歡吃${a}，可是你不喜歡吃${b}。`}
+  ];
+
+  /* ---------- Level 10、11：對話工作坊、對話測驗的方塊 ----------
+     {S}=食物或飲料  {V}=吃／喝  {SV}=吃起來／喝起來  {N}=名字 */
+  const BCAT = {
+    G:{zh:'打招呼', en:'Greet',   cls:'bc-g', e:'👋'},
+    Q:{zh:'問',     en:'Ask',     cls:'bc-q', e:'❓'},
+    A:{zh:'答',     en:'Answer',  cls:'bc-a', e:'💬'},
+    R:{zh:'說理由', en:'Reason',  cls:'bc-r', e:'💡'},
+    E:{zh:'回應',   en:'Respond', cls:'bc-e', e:'😮'},
+    I:{zh:'結帳／打包', en:'Pay', cls:'bc-i', e:'💳'}
+  };
+  const BLOCKS = [
+    ['G1','G','歡迎光臨|huān_yíng_guāng_lín ！',['歡迎光臨'],'Welcome!'],
+    ['G2','G','請問|qǐng_wèn 幾位|jǐ_wèi ？',['幾位'],'How many people?'],
+    ['G3','G','兩位|liǎng_wèi ， 內用|nèi_yòng 。',['位','內用'],'Two people, for here.'],
+    ['G4','G','外帶|wài_dài 還是|hái_shi 內用|nèi_yòng ？',['外帶','內用'],'To go or for here?'],
+    ['G5','G','好的|hǎo_de ， 請|qǐng 跟|gēn 我|wǒ 來|lái 。 這|zhè 是|shì 菜單|cài_dān 。',['跟我來','菜單'],"OK, follow me. Here's the menu."],
+    ['Q1','Q','請問|qǐng_wèn ， 你|nǐ 要|yào 點|diǎn 什麼|shén_me ？',['點','什麼'],'What would you like to order?'],
+    ['Q2','Q','你|nǐ 要不要|yào_bú_yào 點|diǎn {S} ？',['要不要'],'Would you like to order …?'],
+    ['Q3','Q','你|nǐ 要|yào 大碗的|dà_wǎn_de 還是|hái_shi 小碗的|xiǎo_wǎn_de ？',['還是'],'Big bowl or small bowl?'],
+    ['Q4','Q','{S} {SV} 怎麼樣|zěn_me_yàng ？',['起來','怎麼樣'],'How does … taste?'],
+    ['Q5','Q','你|nǐ 要|yào 喝|hē 什麼|shén_me 飲料|yǐn_liào ？',['飲料'],'What would you like to drink?'],
+    ['Q6','Q','你|nǐ 喜歡|xǐ_huan {V} {S} 嗎|ma ？',['喜歡','嗎'],'Do you like …?'],
+    ['Q7','Q','一共|yí_gòng 多少錢|duō_shao_qián ？',['多少錢'],'How much in total?'],
+    ['A1','A','我|wǒ 要|yào 點|diǎn {S} 。',['點'],"I'd like to order …"],
+    ['A2','A','請給我|qǐng_gěi_wǒ {S} ， 謝謝|xiè_xie 。',['請給我'],'Please give me …, thanks.'],
+    ['A3','A','大碗的|dà_wǎn_de ， 謝謝|xiè_xie 。',['大碗'],'A big bowl, thanks.'],
+    ['A4','A','{S} {SV} 又|yòu 香|xiāng 又|yòu 好吃|hǎo_chī 。',['起來','又'],'… tastes fragrant and delicious.'],
+    ['A5','A','{S} {SV} 甜甜的|tián_tián_de 。',['起來','甜'],'… tastes sweet.'],
+    ['A6','A','我|wǒ 最|zuì 喜歡|xǐ_huan {V} {S} 。',['最喜歡'],'I like … the most.'],
+    ['A7','A','我|wǒ 不太|bú_tài 喜歡|xǐ_huan {V} {S} 。',['不太喜歡'],"I don't really like …"],
+    ['R1','R','因為|yīn_wèi {S} 很|hěn 好吃|hǎo_chī 。',['因為'],'Because … is tasty.'],
+    ['R2','R','雖然|suī_rán {S} 有一點|yǒu_yì_diǎn 辣|là ， 可是|kě_shì 很|hěn 好吃|hǎo_chī 。',['雖然','可是'],"Although … is a little spicy, it's tasty."],
+    ['R3','R','{S} 太|tài 好吃|hǎo_chī 了|le ， 所以|suǒ_yǐ 我|wǒ 很|hěn 喜歡|xǐ_huan 。',['所以'],"… is so good, so I like it a lot."],
+    ['R4','R','我們|wǒ_men 的|de {S} 很|hěn 有名|yǒu_míng 。',['有名'],'Our … is famous.'],
+    ['E1','E','真的嗎|zhēn_de_ma ？',['真的'],'Really?'],
+    ['E2','E','聽起來|tīng_qǐ_lái 很|hěn 不錯|bú_cuò ！',['聽起來'],'Sounds good!'],
+    ['E3','E','好啊|hǎo_a ！',['好啊'],'Sure!'],
+    ['E4','E','沒問題|méi_wèn_tí ！',['沒問題'],'No problem!'],
+    ['E5','E','我|wǒ 跟|gēn 你|nǐ 一樣|yí_yàng ！',['一樣'],"I'm the same as you!"],
+    ['E6','E','我|wǒ 跟|gēn 你|nǐ 不一樣|bù_yí_yàng 。',['不一樣'],"I'm different from you."],
+    ['E7','E','好的|hǎo_de ， 請|qǐng 等|děng 一下|yí_xià 。',['等一下'],'OK, please wait a moment.'],
+    ['E8','E','謝謝|xiè_xie ！',['謝謝'],'Thank you!'],
+    ['I1','I','我|wǒ 要|yào 結帳|jié_zhàng 。',['結帳'],"I'd like to pay."],
+    ['I2','I','這些|zhè_xiē 請|qǐng 幫|bāng 我|wǒ 打包|dǎ_bāo 。',['打包'],'Please wrap these up for me.'],
+    ['I3','I','一共|yí_gòng 三百五十元|sān_bǎi_wǔ_shí_yuán 。',['一共'],'350 dollars in total.'],
+    ['I4','I','給你|gěi_nǐ 四百元|sì_bǎi_yuán 。',['給你'],'Here is 400 dollars.'],
+    ['I5','I','找你|zhǎo_nǐ 五十元|wǔ_shí_yuán ， 謝謝光臨|xiè_xie_guāng_lín ！',['找你'],'Here’s 50 dollars change. Thanks for coming!'],
+    ['I6','I','歡迎|huān_yíng 下次|xià_cì 再來|zài_lái ！',['下次'],'Please come again!']
+  ].map(([id,cat,str,k,en])=>({id,cat,tk:P(str),k,en,hasS:/\{S|\{V/.test(str),hasN:/\{N\}/.test(str)}));
+  const BLK = Object.fromEntries(BLOCKS.map(b=>[b.id,b]));
+  const BEG_MAP = [['A','G','店員打招呼','Clerk greets'],['B','G','客人回答幾位','Customer: how many'],['A','Q','問要點什麼','Ask for the order'],['B','A','點菜','Order food'],
+    ['A','Q','再問一個問題（還是…？）','Ask more (…or…?)'],['B','A','回答','Answer'],['B','Q','問味道','Ask how it tastes'],['A','A','說味道','Describe the taste'],['A','R','說理由','Give a reason'],['B','E','回應','Respond'],
+    ['B','I','結帳','Pay'],['A','I','說一共多少錢','Say the total']];
+  const CHECKS = {
+    mid:[['lines',8,'至少 8 句','At least 8 lines'],['both',1,'A 和 B 都有說','Both of you speak'],['Q',2,'至少 2 個問句','At least 2 questions'],['R',1,'至少 1 個理由','At least 1 reason'],['E',2,'至少 2 個回應','At least 2 responses'],['I',1,'有結帳或打包','Pay or wrap up']],
+    adv:[['lines',10,'至少 10 句','At least 10 lines'],['both',1,'A 和 B 都有說','Both of you speak'],['Q',3,'至少 3 個問句','At least 3 questions'],['R',2,'至少 2 個理由','At least 2 reasons'],['E',3,'至少 3 個回應','At least 3 responses'],['I',1,'有結帳或打包','Pay or wrap up']]
+  };
+  const TEST_CHECK = [['lines',8,'至少 8 句','At least 8 lines'],['both',1,'兩個人都有說','Both of you speak'],['Q',2,'至少 2 個問句','At least 2 questions'],['R',1,'至少 1 個理由','At least 1 reason'],['E',2,'至少 2 個回應','At least 2 responses'],['I',1,'有結帳或打包','Pay or wrap up']];
+
+  /* ---------- Level 12：情境任務 ---------- */
+  const SCENES = [
+    {id:'q3order', e:'🍽️', zh:'在餐廳點菜', en:'Ordering at a restaurant',
+     story:'B 和家人來餐廳吃晚飯。A 是服務生，要帶位、介紹菜、幫 B 點菜，最後結帳。',
+     storyEn:'B comes to a restaurant for dinner. A is the waiter: seat B, recommend dishes, take the order, and handle the bill.',
+     A:{zh:'服務生', en:'Waiter', tasks:[['問幾位、內用還是外帶','Ask how many and for here or to go'],['介紹一道菜，說它吃起來怎麼樣','Recommend a dish and say how it tastes'],['告訴 B 一共多少錢、找錢','Tell B the total and give change']]},
+     B:{zh:'客人', en:'Customer', tasks:[['點兩樣菜和一杯飲料','Order two dishes and a drink'],['問一道菜吃起來怎麼樣；用「還是」選大小','Ask how a dish tastes; choose a size with 還是'],['結帳，請 A 幫你打包','Pay and ask A to wrap up the leftovers']]},
+     words:[['招牌菜','zhāo pái cài','signature dish'],['套餐','tào cān','set meal'],['特價','tè jià','special price'],['收據','shōu jù','receipt'],['外送','wài sòng','delivery']],
+     extra:['點菜和結帳','Order and pay',/點|結帳|多少錢|一共|打包|請給我/]},
+    {id:'q3market', e:'🏮', zh:'帶外國朋友逛夜市', en:'Night market with a visiting friend',
+     story:'B 第一次來台灣。A 帶 B 去夜市吃台灣小吃，要介紹小吃，幫 B 決定要吃什麼。',
+     storyEn:'It’s B’s first time in Taiwan. A takes B to a night market to try Taiwanese snacks and helps B decide what to eat.',
+     A:{zh:'台灣朋友', en:'Friend in Taiwan', tasks:[['問 B 喜歡吃什麼、能不能吃辣','Ask what B likes and if B can eat spicy food'],['介紹一個小吃，說它吃起來怎麼樣、為什麼好吃','Describe a snack and why it’s good'],['用「雖然…可是…」說一個小吃','Use 雖然…可是… about a snack']]},
+     B:{zh:'外國朋友', en:'Visiting friend', tasks:[['說自己喜歡、不喜歡的食物','Say what foods you like and don’t like'],['問小吃吃起來、聞起來怎麼樣','Ask how a snack tastes or smells'],['決定要點什麼，用「所以」說理由','Decide what to order and give a reason with 所以']]},
+     words:[['夜市','yè shì','night market'],['雞排','jī pái','fried chicken cutlet'],['豆花','dòu huā','tofu pudding'],['刈包','guà bāo','Taiwanese pork bun'],['第一次','dì yī cì','the first time']],
+     extra:['用「雖然」或「所以」','Use 雖然 or 所以',/雖然|所以/]},
+    {id:'q3reporter', e:'🎤', zh:'美食小記者', en:'Kid food reporter',
+     story:'A 是學校的美食小記者，要訪問 B。B 介紹一家自己最喜歡的餐廳和最喜歡的菜。',
+     storyEn:'A is the school food reporter interviewing B. B introduces a favorite restaurant and favorite dishes.',
+     A:{zh:'美食小記者', en:'Food reporter', tasks:[['問 B 喜歡哪一家餐廳、什麼時候去、跟誰去','Ask which restaurant, when and with whom'],['問 B 都點什麼、吃起來怎麼樣','Ask what B orders and how it tastes'],['問 B 用什麼吃、為什麼喜歡','Ask what B eats it with and why B likes it']]},
+     B:{zh:'受訪的同學', en:'Interviewee', tasks:[['介紹餐廳和你常點的菜','Introduce the restaurant and your usual order'],['用「…起來」說味道','Describe the taste with …起來'],['用「因為／所以」說為什麼喜歡','Say why with 因為 / 所以']]},
+     words:[['記者','jì zhě','reporter'],['訪問','fǎng wèn','interview'],['老闆','lǎo bǎn','owner, boss'],['推薦','tuī jiàn','to recommend'],['便宜','pián yi','cheap']],
+     extra:['用「…起來」說味道','Describe a taste with …起來',/起來/]}
+  ];
+
+  return {DIALOG, TOPICS, L5, DETECT, DRULE, SORTS, COMPARE, CMP_SPORTS:CMP_FOOD, BCAT, BLOCKS, BLK, BEG_MAP, CHECKS, TEST_CHECK, SCENES, mwOf};
+}
+
+/* ============================================================
+   🔀 Q2 運動／Q3 餐廳：首頁上方切換。內容（詞語、句型、對話…）整包換掉，
+   關卡的程式都一樣。Q3 的題目代號都有 q3，紀錄不會和 Q2 混在一起。
+   ============================================================ */
+const UNIT_L = {
+  q2:{ name:'Q2 運動', nameEn:'Sports', icon:'🏀', topic0:'lanqiu', topicLbl:'話題運動 Topic', swapTitle:'換運動',
+       pickTitle:'換成哪一個運動？', pickEn:'Choose a sport',
+       s1hint:'聽懂、說出運動詞語和句型', l1d:'聽一聽、說一說運動詞語', l4d:'說一段話介紹運動或運動員', lsd:'把運動分類，說出為什麼',
+       l3hint:'文文問你問題，按 🎤 用中文回答。 <span class="en">Wenwen asks; tap 🎤 and answer in Chinese.</span>',
+       l3ctx:()=>({sport:SP.youyong, other:SP.wangqiu}),
+       l3pre:ctx=>{ if(ctx.sport.id==='wangqiu') ctx.other=SP.youyong; else if(ctx.sport.id==='youyong') ctx.other=SP.wangqiu; else ctx.other=SP.youyong; },
+       sv:s=>W(s.v[0]+'得', s.v[1]+' de'),
+       l8tools:'你喜歡什麼運動？／你會…嗎？／你…得怎麼樣？／為什麼？因為…／我也是／真的嗎？／我們一起去…，好不好？',
+       reasonZh:'用「因為…」說理由', reasonEn:'Give a reason with 因為', reasonRe:/因為/ },
+  q3:{ name:'Q3 餐廳', nameEn:'Restaurant', icon:'🍜', topic0:'niuroumian', topicLbl:'話題食物 Food', swapTitle:'換食物',
+       pickTitle:'換成哪一個食物？', pickEn:'Choose a food or drink',
+       s1hint:'聽懂、說出食物、餐廳的詞語和句型', l1d:'聽一聽、說一說食物和餐廳詞語', l4d:'說一段話介紹食物或去餐廳吃飯', lsd:'把食物分類，說出為什麼',
+       l3hint:'文文是餐廳的服務生，你是客人。按 🎤 用中文回答。 <span class="en">Wenwen is the waiter and you are the customer. Tap 🎤 and answer in Chinese.</span>',
+       l3ctx:()=>({food:SP.niuroumian, drink:SP.naicha}),
+       l3pre:null,
+       sv:s=>W(s.v[0]+'起來', s.v[1]+' qǐlái'),
+       l8tools:'請問你要點什麼？／…吃起來怎麼樣？／…還是…？／一共多少錢？／我用筷子…／雖然…，可是…／…，所以…／真的嗎？聽起來很不錯！',
+       reasonZh:'說理由（因為／所以／雖然…可是…）', reasonEn:'Give a reason (因為 / 所以 / 雖然…可是…)', reasonRe:/因為|所以|雖然/ }
+};
+const UL = ()=>UNIT_L[UNIT];
+const PACKS = {};
+function snapPack(){ return {SPORTS, SP, VOCAB_SETS, PATTERNS, TOPICS, L5, DIALOG, BCAT, BLOCKS, BLK, BEG_MAP, CHECKS, TEST_CHECK, KCARDS, SCENES, SCENE, GAME_SRC, BUILD, DETECT, DRULE, SORTS, COMPARE, CMP_SPORTS,
+  GAME_POOLS:{l1:SPORTS.concat(FEEL), l2:ATHLETE}}; }
+function setPack(p){ SPORTS=p.SPORTS; SP=p.SP; VOCAB_SETS=p.VOCAB_SETS; PATTERNS=p.PATTERNS; TOPICS=p.TOPICS; L5=p.L5; DIALOG=p.DIALOG; BCAT=p.BCAT; BLOCKS=p.BLOCKS; BLK=p.BLK;
+  BEG_MAP=p.BEG_MAP; CHECKS=p.CHECKS; TEST_CHECK=p.TEST_CHECK; KCARDS=p.KCARDS; SCENES=p.SCENES; SCENE=p.SCENE; GAME_SRC=p.GAME_SRC; BUILD=p.BUILD; DETECT=p.DETECT; DRULE=p.DRULE;
+  SORTS=p.SORTS; COMPARE=p.COMPARE; CMP_SPORTS=p.CMP_SPORTS; }
+function q3Pack(){
+  const a=buildQ3(); setPack(Object.assign(snapPack(), {SPORTS:a.SPORTS, SP:a.SP}));   // 先換食物清單（對話判斷會用到）
+  const b=buildQ3deep(a);
+  const seen=new Set(), KC=[]; b.BLOCKS.forEach(x=>{ const key=x.cat+'|'+x.k.join('/'); if(!seen.has(key)){ seen.add(key); KC.push(x); } });
+  return {SPORTS:a.SPORTS, SP:a.SP, VOCAB_SETS:a.VOCAB_SETS, PATTERNS:a.PATTERNS, TOPICS:b.TOPICS, L5:b.L5, DIALOG:b.DIALOG, BCAT:b.BCAT, BLOCKS:b.BLOCKS, BLK:b.BLK,
+    BEG_MAP:b.BEG_MAP, CHECKS:b.CHECKS, TEST_CHECK:b.TEST_CHECK, KCARDS:KC, SCENES:b.SCENES, SCENE:Object.fromEntries(b.SCENES.map(x=>[x.id,x])), GAME_SRC:a.GAME_SRC,
+    BUILD:a.BUILD, DETECT:b.DETECT, DRULE:b.DRULE, SORTS:b.SORTS, COMPARE:b.COMPARE, CMP_SPORTS:b.CMP_SPORTS, GAME_POOLS:a.GAME_POOLS};
+}
+function ensurePacks(){ if(!PACKS.q2) PACKS.q2=snapPack(); if(!PACKS.q3){ const keep=UNIT; PACKS.q3=q3Pack(); setPack(PACKS[keep]); } }
+function useUnit(u){ ensurePacks(); if(!PACKS[u]) u='q2'; UNIT=u; setPack(PACKS[u]); }
+
 /* ---------- boot ---------- */
+useUnit(store.get('sp_unit','q2'));
 applyPrefs();
 if (REMOTE) flushPending();
 go(state.user?'home':'login');
