@@ -31,11 +31,10 @@ const CONFIG = {
   // 後台分析不顯示的名字（測試用）
   EXCLUDE_NAMES: ['測試學生', 's'],
   // 打錯的名字 → 正確的名字（小寫比對）。大小寫不同會自動合併，不用寫在這裡。
-  NAME_ALIASES: { 'alylia': 'Alyvia', 'alyna': 'Alyvia', 'peony': 'Penny', 'mika': 'Mila',
-    '李靄': 'Alyvia', '李藹': 'Alyvia', '靄蔚': 'Alyvia', '叢肇言': 'Bastian', '培寧': 'Penny', '容渽': 'Andy', '美樂': 'Mila', '路娜': 'Luna', '凱拉': 'Kayla', '阿那夫': 'Arnav', '哲嘉': 'Kai' },
+  NAME_ALIASES: {},
   // 班級學生名單：登入時用下拉選單點名字（[中文名字, 英文名字]；紀錄用英文名字存）
   ROSTER: {
-    '4LG-A': [['容渽','Andy'], ['阿那夫','Arnav'], ['靄蔚','Alyvia'], ['叢肇言','Bastian'], ['哲嘉','Kai'], ['凱拉','Kayla'], ['路娜','Luna'], ['美樂','Mila'], ['培寧','Penny'], ['測試','S']]
+    '4LG-A': [['','學生A'], ['','學生B'], ['','學生C'], ['','學生D'], ['','學生E'], ['','學生F'], ['','學生G'], ['','學生H'], ['','學生I'], ['測試','S']]
   }
 };
 </script>
@@ -207,6 +206,33 @@ h1,h2,h3{margin:0}
 .fbsec ul{margin:4px 0 0;padding-left:22px}.fbsec li{font-size:17px;font-weight:700;margin:3px 0}
 .fbsec li .en{font-size:14px;font-weight:600}
 .lb{background:linear-gradient(135deg,#0e7490,#22d3ee)}
+.lr{background:linear-gradient(135deg,#c2410c,#fb923c)}
+.lrwheels{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:14px;margin-top:14px}
+@media (max-width:760px){.lrwheels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lrw{display:flex;flex-direction:column;align-items:center;gap:8px}
+.lrlab{font-weight:900;font-size:16px;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.lrdot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.lrwheel{position:relative;width:100%;max-width:220px;aspect-ratio:1}
+.lrrot{width:100%;height:100%;will-change:transform}
+.lrptr{position:absolute;top:-12px;left:50%;transform:translateX(-50%);z-index:2;font-size:24px;color:var(--navy);text-shadow:0 2px 0 #fff}
+.lrlock{position:absolute;right:-4px;bottom:-4px;width:40px;height:40px;border-radius:50%;background:#fff;border:2px solid var(--line);font-size:18px;box-shadow:var(--shadow)}
+.lrlock.on{background:#fde68a;border-color:#f59e0b}
+.lrbox{min-width:100%;min-height:74px;border:3px solid;border-radius:16px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 4px;text-align:center}
+.lrhz{font-size:24px;font-weight:900;line-height:1.5}
+.lren{font-size:13px;color:var(--muted)}
+.lrgo{font-size:24px;padding:12px 40px}
+.lrchip{background:#fff;color:var(--navy);border:2px solid var(--line)}
+.lrchip.off{text-decoration:none;opacity:.6}
+.lrstep{margin-top:14px;border-top:2px dashed var(--line);padding-top:12px}
+.lrhead{font-weight:900;font-size:19px;margin-bottom:6px}
+.lrsent{background:#fff8ec;border-radius:16px;padding:10px 14px;margin:6px 0 8px}
+.lrsz{font-size:30px;font-weight:900;line-height:2}
+.lrhid{font-size:18px}
+.lrframe{font-size:22px;font-weight:800;margin-top:4px}
+.lrideas{display:flex;flex-wrap:wrap;gap:8px}
+.lridea{background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px 12px;font-size:18px;font-weight:800;display:flex;flex-direction:column;align-items:center}
+.lridea .en{font-size:12px;font-weight:600;color:var(--muted)}
+.lrq{font-size:20px}
 .bten{font-size:24px;font-weight:900;background:#eff6ff;border-radius:16px;padding:12px 16px;margin:6px 0}
 .bans{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;min-height:84px;margin-top:10px;padding:10px;border:3px dashed #22d3ee;border-radius:18px;background:#ecfeff}
 .bbank{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;min-height:70px;padding:10px;border-radius:18px;background:#f8f6f0}
@@ -946,7 +972,7 @@ function scoreQ(q, said){
 function cleanName(n){
   let s=String(n||'').normalize('NFKC').trim().replace(/\s+/g,' ').replace(/([\u3400-\u9fff])\s+(?=[\u3400-\u9fff])/g,'$1').replace(/[「」『』'＇"“”]+/g,'').replace(/[\p{Extended_Pictographic}\u2600-\u27BF\uFE0F\u200D♡♥❤]/gu,'').replace(/\s*[+＋]\s*(heart)?\s*$/i,'').trim();
   const al=(CONFIG.NAME_ALIASES||{})[s.toLowerCase()]; if(al) s=al;
-  // 英文名字：每個字的第一個字母大寫（alyvia → Alyvia），大小寫不同的紀錄會合在一起
+  // 英文名字：每個字的第一個字母大寫（amy → Amy），大小寫不同的紀錄會合在一起
   return s.replace(/(^|[\s\-])([a-z])/g,(m,a,c)=>a+c.toUpperCase());
 }
 function nameKey(n){ return cleanName(n).toLowerCase(); }
@@ -1372,7 +1398,7 @@ function go(view, arg){
   if(!showUser || view!=='home') $('#micPop').classList.add('hidden');
   if (showUser) $('#whoName').textContent = (state.user.teacher?state.user.teacher+' ':'')+(state.user.cls?state.user.cls+' · ':'')+dispName(state.user.name);
   window.scrollTo(0,0);
-  ({login:viewLogin, home:viewHome, l1:viewL1, l2:viewL2, l3:viewL3, l4:viewL4, l5:viewL5, l6:viewL6, l7:viewL7, l8:viewL8, ld:viewLD, ls:viewLS, lc:viewLC, lw:viewLW, lb:viewLB, games:viewGames, teacher:viewTeacher, pin:viewPin})[view](arg);
+  ({login:viewLogin, home:viewHome, l1:viewL1, l2:viewL2, l3:viewL3, l4:viewL4, l5:viewL5, l6:viewL6, l7:viewL7, l8:viewL8, ld:viewLD, ls:viewLS, lc:viewLC, lw:viewLW, lb:viewLB, lr:viewLR, games:viewGames, teacher:viewTeacher, pin:viewPin})[view](arg);
 }
 
 function viewLogin(){
@@ -1450,6 +1476,7 @@ function viewHome(){
       <button class="level l1" data-v="l1"><span class="num">LEVEL 1</span><span class="ico">🔤</span><span class="t">詞語暖身</span><span class="d">${esc(UL().l1d)}<br><span class="en" style="color:#fff">Listen & say the words</span></span><span class="prog">✅ ${a.done}/${a.total}</span></button>
       <button class="level l2" data-v="l2"><span class="num">LEVEL 2</span><span class="ico">🧩</span><span class="t">句型練習</span><span class="d">用句型回答問題<br><span class="en" style="color:#fff">Answer with sentence patterns</span></span><span class="prog">✅ ${b.done}/${b.total}</span></button>
       <button class="level lb" data-v="lb"><span class="num">LEVEL 3 · 排句子</span><span class="ico">🧩</span><span class="t">排句子</span><span class="d">看英文，拖拉中文方塊排成句子<br><span class="en" style="color:#fff">Build the sentence</span></span><span class="prog">✅ ${countLevel('LB',BUILD.map(x=>'LB-'+x.id)).done}/${BUILD.length}</span></button>
+      <button class="level lr" data-v="lr"><span class="num">LEVEL 3+ · 轉盤</span><span class="ico">🎡</span><span class="t">句子轉盤</span><span class="d">轉一轉，組成句子，說出來<br><span class="en" style="color:#fff">Spin, build & say</span></span><span class="prog">✅ ${countLevel('LR',lrIds()).done}/3</span></button>
     </div></div>
     <div class="stage st-d"><div class="sthead"><span class="stico">🌳</span><div><b>第二階段：想通</b> <span class="en">Deep · Connect it</span><div class="hint">知道什麼時候用哪個句型，接住對方的話、說理由 <span class="en">Choose the right pattern, respond, and give reasons</span></div></div></div>
     <div class="levels">
@@ -2545,6 +2572,224 @@ async function sceneFinish(sc, S, names, res, used, dur, show){
 
 
 /* ============================================================
+   🎡 句子轉盤（內部代號 LR）：幾個轉盤各轉一格，組成一個句子說出來
+   Q2：人物＋時間＋運動＋「得」怎麼樣　Q3：人物＋地點＋點了／吃了＋食物（＋味道）
+   ★ 照著說　★★ 加「因為…」說理由　★★★ 說完向同伴問一個問題
+   ============================================================ */
+const LR_WHO = [
+  {h:'我',py:'wǒ',en:'I'}, {h:'我哥哥',py:'wǒ gē ge',en:'my older brother'}, {h:'我妹妹',py:'wǒ mèi mei',en:'my younger sister'},
+  {h:'我爸爸',py:'wǒ bà ba',en:'my dad'}, {h:'我媽媽',py:'wǒ mā ma',en:'my mom'}, {h:'我的好朋友',py:'wǒ de hǎo péng you',en:'my good friend'},
+  {h:'老師',py:'lǎo shī',en:'the teacher'}, {h:'他',py:'tā',en:'he'}
+];
+const LR_DATA = {
+  q2:{
+    wheels:[
+      {k:'who', zh:'人物', en:'Who', c:'#3b82f6', items:LR_WHO},
+      {k:'when', zh:'時間', en:'When', c:'#ef4444', items:[
+        {h:'今天',py:'jīn tiān',en:'today'}, {h:'昨天',py:'zuó tiān',en:'yesterday'}, {h:'星期六',py:'xīng qí liù',en:'on Saturday'},
+        {h:'星期天',py:'xīng qí tiān',en:'on Sunday'}, {h:'下課的時候',py:'xià kè de shí hou',en:'at recess'}, {h:'比賽的時候',py:'bǐ sài de shí hou',en:'in the game'}]},
+      {k:'sport', zh:'運動', en:'Sport', c:'#16a34a', items:[
+        {h:'打籃球',py:'dǎ lán qiú',en:'play basketball',v:['打','dǎ']}, {h:'踢足球',py:'tī zú qiú',en:'play soccer',v:['踢','tī']},
+        {h:'打網球',py:'dǎ wǎng qiú',en:'play tennis',v:['打','dǎ']}, {h:'游泳',py:'yóu yǒng',en:'swim',v:['游','yóu']},
+        {h:'跑步',py:'pǎo bù',en:'run',v:['跑','pǎo']}, {h:'打羽毛球',py:'dǎ yǔ máo qiú',en:'play badminton',v:['打','dǎ']},
+        {h:'騎腳踏車',py:'qí jiǎo tà chē',en:'ride a bike',v:['騎','qí']}, {h:'打棒球',py:'dǎ bàng qiú',en:'play baseball',v:['打','dǎ']},
+        {h:'爬山',py:'pá shān',en:'hike',v:['爬','pá']}, {h:'打排球',py:'dǎ pái qiú',en:'play volleyball',v:['打','dǎ']}]},
+      {k:'deg', zh:'得怎麼樣', en:'How well', c:'#9333ea', items:[
+        {h:'很好',py:'hěn hǎo',en:'very well'}, {h:'很快',py:'hěn kuài',en:'very fast'}, {h:'很厲害',py:'hěn lì hai',en:'awesomely'},
+        {h:'還不錯',py:'hái bú cuò',en:'pretty well'}, {h:'不太好',py:'bú tài hǎo',en:'not very well'}, {h:'很慢',py:'hěn màn',en:'very slowly'}]}
+    ],
+    build(p){ const s=p.sport; return [W(p.who.h,p.who.py), W(p.when.h,p.when.py), W(s.h,s.py), W(s.v[0]+'得', s.v[1]+' de'), W(p.deg.h,p.deg.py), D]; },
+    frame:'人物 ＋ 時間 ＋ 運動 ＋ 動詞得 ＋ 怎麼樣', frameEn:'Who + when + sport + verb得 + how well',
+    reasons:[['每天練習','měi tiān liàn xí','practices every day'],['很努力','hěn nǔ lì','works hard'],['很喜歡這個運動','hěn xǐ huan zhè ge yùn dòng','loves this sport'],
+             ['是校隊的選手','shì xiào duì de xuǎn shǒu','is on the school team'],['那天很累','nà tiān hěn lèi','was tired that day'],['剛開始學','gāng kāi shǐ xué','just started learning']],
+    questions(p){ const s=p.sport; const o=LR_DATA.q2.wheels[2].items.find(x=>x.h!==s.h && Math.random()<.5) || LR_DATA.q2.wheels[2].items.find(x=>x.h!==s.h);
+      return [[W('你','nǐ'),W('會','huì'),W(s.h,s.py),W('嗎','ma'),Q],
+              [W('你','nǐ'),W(s.h,s.py),W(s.v[0]+'得',s.v[1]+' de'),W('怎麼樣','zěn me yàng'),Q],
+              [W('你','nǐ'),W('喜歡','xǐ huan'),W(s.h,s.py),W('還是','hái shi'),W(o.h,o.py),Q],
+              [W('你','nǐ'),W('為什麼','wèi shén me'),W('喜歡','xǐ huan'),W(s.h,s.py),Q]]; }
+  },
+  q3:{
+    wheels:[
+      {k:'who', zh:'人物', en:'Who', c:'#3b82f6', items:LR_WHO},
+      {k:'where', zh:'地點', en:'Where', c:'#ef4444', items:[
+        {h:'在餐廳',py:'zài cān tīng',en:'at a restaurant'}, {h:'在夜市',py:'zài yè shì',en:'at the night market'}, {h:'在家',py:'zài jiā',en:'at home'},
+        {h:'在學校',py:'zài xué xiào',en:'at school'}, {h:'在台灣',py:'zài Tái wān',en:'in Taiwan'}, {h:'在麵店',py:'zài miàn diàn',en:'at a noodle shop'}]},
+      {k:'act', zh:'做什麼', en:'Did what', c:'#f59e0b', items:[
+        {h:'點了',py:'diǎn le',en:'ordered'}, {h:'吃了／喝了',py:'chī le / hē le',en:'ate / drank',eat:true}, {h:'外帶了',py:'wài dài le',en:'got … to go'},
+        {h:'點了',py:'diǎn le',en:'ordered'}, {h:'吃了／喝了',py:'chī le / hē le',en:'ate / drank',eat:true}, {h:'外帶了',py:'wài dài le',en:'got … to go'}]},
+      {k:'food', zh:'食物', en:'Food', c:'#16a34a', items:[
+        {h:'牛肉麵',py:'niú ròu miàn',en:'beef noodles'}, {h:'小籠包',py:'xiǎo lóng bāo',en:'soup dumplings'}, {h:'水餃',py:'shuǐ jiǎo',en:'dumplings'},
+        {h:'炒飯',py:'chǎo fàn',en:'fried rice'}, {h:'臭豆腐',py:'chòu dòu fu',en:'stinky tofu'}, {h:'酸辣湯',py:'suān là tāng',en:'hot and sour soup',d:1},
+        {h:'鳳梨酥',py:'fèng lí sū',en:'pineapple cake'}, {h:'珍珠奶茶',py:'zhēn zhū nǎi chá',en:'bubble milk tea',d:1}, {h:'果汁',py:'guǒ zhī',en:'juice',d:1},
+        {h:'漢堡',py:'hàn bǎo',en:'hamburger'}, {h:'薯條',py:'shǔ tiáo',en:'French fries'}, {h:'排骨麵',py:'pái gǔ miàn',en:'pork rib noodles'}]},
+      {k:'taste', zh:'味道', en:'Taste', c:'#9333ea', opt:true, items:[
+        {h:'很甜',py:'hěn tián',en:'very sweet'}, {h:'很辣',py:'hěn là',en:'very spicy'}, {h:'有一點酸',py:'yǒu yì diǎn suān',en:'a little sour'},
+        {h:'很鹹',py:'hěn xián',en:'very salty'}, {h:'很香',py:'hěn xiāng',en:'smells great'}, {h:'有一點苦',py:'yǒu yì diǎn kǔ',en:'a little bitter'}, {h:'燙燙的',py:'tàng tàng de',en:'very hot'}]}
+    ],
+    eatV(f){ return f.d ? ['喝','hē'] : ['吃','chī']; },
+    actOf(p){ const a=p.act; if(!a.eat) return a; const v=LR_DATA.q3.eatV(p.food); return {h:v[0]+'了', py:v[1]+' le', en:p.food.d?'drank':'ate'}; },
+    build(p, taste){ const a=LR_DATA.q3.actOf(p), v=LR_DATA.q3.eatV(p.food);
+      const tk=[W(p.who.h,p.who.py), W(p.where.h,p.where.py), W(a.h,a.py), W(p.food.h,p.food.py)];
+      if(taste) tk.push(C, W(v[0]+'起來', v[1]+' qǐ lái'), W(p.taste.h,p.taste.py));
+      tk.push(D); return tk; },
+    frame:'人物 ＋ 地點 ＋ 點了／吃了 ＋ 食物（，吃起來＋味道）', frameEn:'Who + where + ordered/ate + food (, it tastes …)',
+    reasons:[['很餓','hěn è','was hungry'],['喜歡吃辣的','xǐ huan chī là de','likes spicy food'],['那家餐廳很有名','nà jiā cān tīng hěn yǒu míng','that restaurant is famous'],
+             ['很便宜','hěn pián yi','it was cheap'],['朋友說很好吃','péng you shuō hěn hǎo chī','a friend said it’s tasty'],['天氣很熱','tiān qì hěn rè','the weather was hot']],
+    questions(p){ const f=p.food, v=LR_DATA.q3.eatV(f); const others=LR_DATA.q3.wheels[3].items.filter(x=>x.h!==f.h && !!x.d===!!f.d); const o=others[Math.floor(Math.random()*others.length)];
+      return [[W('你','nǐ'),W('喜歡','xǐ huan'),W(v[0],v[1]),W(f.h,f.py),W('嗎','ma'),Q],
+              [W('你','nǐ'),W('覺得','jué de'),W(f.h,f.py),W(v[0]+'起來',v[1]+' qǐ lái'),W('怎麼樣','zěn me yàng'),Q],
+              [W('你','nǐ'),W('要','yào'),W(v[0],v[1]),W(f.h,f.py),W('還是','hái shi'),W(o.h,o.py),Q],
+              [W('你','nǐ'),W('常常','cháng cháng'),W('在','zài'),W('哪裡','nǎ lǐ'),W(v[0],v[1]),W(f.h,f.py),Q]]; }
+  }
+};
+const LR_TIERS = {1:['★ 照著說','Say it'], 2:['★★ 加理由','Add a reason'], 3:['★★★ 問同伴','Ask a partner']};
+function lrIds(){ return ['1','2','3'].map(t=>'LR-'+UP()+t); }
+function lrKey(){ return 'sp_lr'+uk()+'_'+(state.user.teacher||'')+'_'+(state.user.cls||'')+'_'+state.user.name; }
+function lrWheelSVG(wh, size){
+  const n=wh.items.length, a=360/n, r=size/2, cx=r, cy=r, R=r-4;
+  const pt=(deg,rad)=>[cx+rad*Math.sin(deg*Math.PI/180), cy-rad*Math.cos(deg*Math.PI/180)];
+  let s='';
+  wh.items.forEach((it,i)=>{
+    const [x1,y1]=pt(i*a,R), [x2,y2]=pt((i+1)*a,R);
+    const fill = i%2 ? wh.c : `color-mix(in srgb, ${wh.c} 72%, white)`;
+    s+=`<path d="M${cx},${cy} L${x1.toFixed(1)},${y1.toFixed(1)} A${R},${R} 0 0 1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${fill}" stroke="#fff" stroke-width="1.5"/>`;
+    const lab=it.h.replace('／','/'), fs=lab.length>5?11:lab.length>3?13:15;
+    s+=`<text transform="rotate(${((i+.5)*a-90).toFixed(2)} ${cx} ${cy})" x="${cx+R-8}" y="${cy+fs*0.36}" text-anchor="end" font-size="${fs}" font-weight="800" fill="#fff">${esc(lab)}</text>`;
+  });
+  s+=`<circle cx="${cx}" cy="${cy}" r="${size*0.1}" fill="#fff" stroke="rgba(0,0,0,.12)" stroke-width="2"/>`;
+  return `<svg viewBox="0 0 ${size} ${size}" width="100%" height="100%">${s}</svg>`;
+}
+function viewLR(){
+  const D_=LR_DATA[UNIT]||LR_DATA.q2;
+  const S=Object.assign({tier:1, taste:true, hide:false, locks:{}, count:0}, store.get(lrKey(),{}));
+  const save=()=>store.set(lrKey(),S);
+  const wheels=()=>D_.wheels.filter(w=>!w.opt || S.taste);
+  const pick={}, rot={};
+  D_.wheels.forEach(w=>{ const i=Math.floor(Math.random()*w.items.length); pick[w.k]=i; rot[w.k]=-((i+.5)*360/w.items.length); });
+  if(S.last && S.last.u===UNIT) D_.wheels.forEach(w=>{ const i=S.last.p[w.k]; if(i!=null && i<w.items.length){ pick[w.k]=i; rot[w.k]=-((i+.5)*360/w.items.length); } });
+  let spun=false, spinning=false;
+  const has=()=>spun || !!(S.last && S.last.u===UNIT);
+  const P=()=>Object.fromEntries(D_.wheels.map(w=>[w.k, w.items[pick[w.k]]]));
+  const shown=(w)=>{ const p=P(); return (w.k==='act' && D_.actOf) ? D_.actOf(p) : p[w.k]; };
+  const tokens=()=>D_.build(P(), S.taste);
+  const sentence=()=>S_txt(tokens());
+  function render(){
+    const prog=getProg(), ids=lrIds();
+    app.innerHTML = `
+      <button class="back" id="bk">← 回首頁 Home</button>
+      <div class="card lrcard">
+        <div class="row" style="justify-content:space-between;align-items:flex-start">
+          <div><h2 style="font-size:28px;font-weight:900;margin:0">🎡 句子轉盤 <span class="en" style="font-size:16px">Sentence Spinner</span></h2>
+            <div class="hint" style="margin-top:4px">${esc(D_.frame)} <span class="en">${esc(D_.frameEn)}</span></div></div>
+          <div class="tabs" style="margin:0">${Object.entries(LR_TIERS).map(([k,v])=>`<button class="tab ${+k===S.tier?'on':''}" data-tier="${k}">${prog[ids[k-1]]!=null?'✅ ':''}${v[0]} <span class="en">${v[1]}</span></button>`).join('')}</div>
+        </div>
+        <div class="row" style="margin-top:8px;gap:8px">
+          ${D_.wheels.some(w=>w.opt)?`<button class="chip lrchip ${S.taste?'':'off'}" id="tgTaste">🍋 味道轉盤 Taste wheel</button>`:''}
+          <button class="chip lrchip ${S.hide?'':'off'}" id="tgHide">🙈 先不看句子 Hide the sentence</button>
+          <span class="hint">已經說了 <b id="lrCnt">${S.count}</b> 句 <span class="en">sentences said</span></span>
+        </div>
+        <div class="lrwheels" style="--n:${wheels().length}">
+          ${wheels().map(w=>`<div class="lrw" data-k="${w.k}">
+            <div class="lrlab"><span class="lrdot" style="background:${w.c}"></span>${esc(w.zh)} <span class="en">${esc(w.en)}</span></div>
+            <div class="lrwheel"><div class="lrptr">▼</div><div class="lrrot" id="rot-${w.k}" style="transform:rotate(${rot[w.k]}deg)">${lrWheelSVG(w,220)}</div>
+              <button class="lrlock ${S.locks[w.k]?'on':''}" data-lock="${w.k}" title="鎖住 Lock">${S.locks[w.k]?'🔒':'🔓'}</button></div>
+            <div class="lrbox" style="border-color:${w.c}" id="box-${w.k}"></div>
+          </div>`).join('')}
+        </div>
+        <div style="text-align:center;margin-top:10px"><button class="btn btn-sun lrgo" id="spin">🎡 轉！ Spin</button>
+          <div class="hint" style="margin-top:6px">按 🔓 可以鎖住一個轉盤，只轉其他的。 <span class="en">Tap 🔓 to lock a wheel; only the others spin.</span></div></div>
+        <div id="lrTask"></div>
+      </div>`;
+    $('#bk').onclick=()=>go('home');
+    app.querySelectorAll('[data-tier]').forEach(b=>b.onclick=()=>{ S.tier=+b.dataset.tier; save(); render(); });
+    $('#tgTaste') && ($('#tgTaste').onclick=()=>{ S.taste=!S.taste; save(); render(); });
+    $('#tgHide').onclick=()=>{ S.hide=!S.hide; save(); render(); };
+    app.querySelectorAll('[data-lock]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const k=b.dataset.lock; S.locks[k]=!S.locks[k]; save(); b.classList.toggle('on',!!S.locks[k]); b.textContent=S.locks[k]?'🔒':'🔓'; });
+    $('#spin').onclick=spin;
+    fillBoxes(); renderTask();
+  }
+  function fillBoxes(){
+    wheels().forEach(w=>{ const it=shown(w), el=$('#box-'+w.k); if(!el) return;
+      el.innerHTML = has() ? `<div class="lrhz">${ruby([W(it.h,it.py)])}</div><div class="en lren">${esc(it.en)}</div>` : '<div class="lrhz">？</div>'; });
+  }
+  function spin(){
+    if(spinning) return;
+    const ws=wheels().filter(w=>!S.locks[w.k]);
+    if(!ws.length){ toast('全部都鎖住了！先打開一個 🔓 All wheels are locked!'); return; }
+    spinning=true; stopAll(); $('#spin').disabled=true;
+    ws.forEach((w,j)=>{
+      const n=w.items.length, a=360/n; let i=Math.floor(Math.random()*n);
+      if(n>1 && i===pick[w.k]) i=(i+1+Math.floor(Math.random()*(n-1)))%n;
+      pick[w.k]=i;
+      const jit=(Math.random()-.5)*a*0.6, target=-((i+.5)*a)+jit;
+      const cur=rot[w.k], next = cur + 360*4 + (((target-cur)%360)+360)%360;   // 順時針至少轉四圈，停在選到的那一格
+      rot[w.k]=next;
+      const el=$('#rot-'+w.k); el.style.transition=`transform ${1.6+j*0.45}s cubic-bezier(.17,.67,.2,1)`; el.style.transform=`rotate(${next}deg)`;
+      const box=$('#box-'+w.k); if(box) box.innerHTML='<div class="lrhz">…</div>';
+    });
+    setTimeout(()=>{ spinning=false; spun=true; $('#spin').disabled=false;
+      S.last={u:UNIT, p:Object.assign({},pick)}; save(); fillBoxes(); renderTask(); }, 1600+(ws.length-1)*450+80);
+    $('#lrTask').innerHTML='';
+  }
+  function sentHTML(){
+    const tk=tokens(), full=sentence();
+    if(S.hide) return `<div class="lrsent lrhid"><b>🙈 看上面的轉盤，自己把句子說出來！</b> <span class="en">Look at the wheels and say the sentence yourself.</span>
+      <button class="btn btn-ghost" id="peek" style="padding:4px 12px;font-size:15px;margin-left:8px">👀 偷看 Peek</button></div>`;
+    return `<div class="lrsent"><span class="lrsz">${ruby(tk)}</span> <button class="btn btn-ghost" id="sayS" style="padding:4px 10px;font-size:15px" title="聽 Listen">🔊</button></div>`;
+  }
+  function bindSent(){ const full=sentence(); $('#sayS') && ($('#sayS').onclick=()=>say(full)); $('#peek') && ($('#peek').onclick=()=>{ S.hide=false; save(); render(); }); }
+  function renderTask(){
+    const box=$('#lrTask'); if(!box) return;
+    if(!has()){ box.innerHTML=`<div class="lrstep" style="text-align:center"><b>先按「🎡 轉！」</b> <span class="en">Spin first!</span></div>`; return; }
+    const full=sentence(), id=UP(), t=S.tier, label=full;
+    let counted=false;
+    const done=()=>{ if(counted) return; counted=true; S.count++; save(); const c=$('#lrCnt'); if(c) c.textContent=S.count; };
+    if(t===1){
+      box.innerHTML=`<div class="lrstep"><div class="lrhead">① 把句子說出來 <span class="en">Say the sentence</span></div>${sentHTML()}<div class="speak" id="spk1"></div>
+        <div class="row" style="justify-content:center;margin-top:8px"><button class="btn btn-sun" id="again">🎡 再轉一次 Spin again</button></div></div>`;
+      bindSent();
+      mountSpeak($('#spk1'),{target:full, targetLabel:'句子轉盤：'+label, level:'LR 句子轉盤', item:'LR-'+id+'1', onDone:sc=>{ if(sc>=60) done(); }});
+    } else if(t===2){
+      box.innerHTML=`<div class="lrstep"><div class="lrhead">② 說句子，再用「因為…」說理由 <span class="en">Say the sentence + a reason with 因為</span></div>${sentHTML()}
+        <div class="lrframe">${ruby([W('因為','yīn wèi')])} ＋ <span class="hint">(人物)</span> ＋ … 。 <span class="en">Because …</span></div>
+        <div class="hint" style="margin:6px 0 4px">💡 想不到？可以用這些 <span class="en">Need an idea?</span></div>
+        <div class="lrideas">${D_.reasons.map(r=>`<button class="lridea" data-say="${esc(r[0])}"><span>${ruby([W(r[0],r[1])])}</span><span class="en">${esc(r[2])}</span></button>`).join('')}</div>
+        <div class="hint" style="margin-top:6px">例如 <span class="en">e.g.</span> ${esc(full.replace(/。$/,''))}，因為${P().who.h==='我'?'我':'他'}${esc(D_.reasons[0][0])}。</div>
+        <div class="speak" id="spk2"></div>
+        <div class="row" style="justify-content:center;margin-top:8px"><button class="btn btn-sun" id="again">🎡 再轉一次 Spin again</button></div></div>`;
+      bindSent();
+      box.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(b.dataset.say));
+      mountSpeak($('#spk2'),{target:full, targetLabel:'句子轉盤＋理由：'+label+'因為…', level:'LR 句子轉盤', item:'LR-'+id+'2', continuous:true, maxMs:20000,
+        score:said=>{ const n=norm(said), k=n.indexOf('因為'); if(k<0) return Math.min(50, scoreText(said, full));
+          const base=scoreText(n.slice(0,k), full), after=n.slice(k+2).length; return Math.round(base*0.7 + (after>=3?30:after>=1?15:0)); },
+        onDone:(sc,tx)=>{ if(!/因為/.test(norm(tx))){ const r=$('#spk2 .result'); r && (r.innerHTML+=' <div class="warn" style="margin-top:6px">🤔 我沒聽到「因為」。記得加理由喔！ <span class="en">I didn’t hear 因為 — add a reason!</span></div>'); } else if(sc>=60) done(); }});
+    } else {
+      const qs=D_.questions(P());
+      box.innerHTML=`<div class="lrstep"><div class="lrhead">① 先說轉出來的句子 <span class="en">Say your sentence</span></div>${sentHTML()}<div class="speak" id="spk1"></div></div>
+        <div class="lrstep"><div class="lrhead">② 問同伴一個問題 <span class="en">Ask your partner a question</span></div>
+          <div class="hint">可以用這些問句，也可以自己想。 <span class="en">Use one of these or make your own.</span></div>
+          <div class="lrideas">${qs.map(q=>`<button class="lridea lrq" data-say="${esc(S_txt(q))}"><span>${ruby(q)}</span></button>`).join('')}</div>
+          <div class="speak" id="spk3"></div></div>
+        <div class="lrstep"><div class="lrhead">③ 同伴回答 <span class="en">Your partner answers</span> 👫</div>
+          <div class="hint">換同伴拿平板，按 🎤 回答。記得用完整的句子！ <span class="en">Pass the tablet. Your partner answers in a full sentence.</span></div>
+          <div class="speak" id="spk4"></div>
+          <div class="row" style="justify-content:center;margin-top:8px"><button class="btn btn-sun" id="again">🎡 換人轉 Next turn</button></div></div>`;
+      bindSent();
+      box.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(b.dataset.say));
+      mountSpeak($('#spk1'),{target:full, targetLabel:'句子轉盤：'+label, level:'LR 句子轉盤', item:'LR-'+id+'1', onDone:sc=>{ if(sc>=60) done(); }});
+      const isQ=s=>/嗎|什麼|怎麼樣|還是|為什麼|哪|誰|幾|多少|呢|好不好|要不要|會不會/.test(norm(s));
+      mountSpeak($('#spk3'),{target:'', targetLabel:'句子轉盤：問同伴（'+label+'）', level:'LR 句子轉盤', item:'LR-'+id+'3', continuous:true, maxMs:15000,
+        score:said=>{ const n=norm(said); if(!n) return 0; return isQ(n) ? (n.length>=4?100:70) : 40; },
+        onDone:(sc,tx)=>{ if(!isQ(tx||'')){ const r=$('#spk3 .result'); r && (r.innerHTML+=' <div class="warn" style="margin-top:6px">🤔 這聽起來不像問句。試試用「嗎、什麼、怎麼樣、還是…」 <span class="en">That doesn’t sound like a question yet.</span></div>'); } }});
+      mountSpeak($('#spk4'),{target:'', targetLabel:'句子轉盤：同伴回答', level:'LR 句子轉盤', item:'LR-'+id+'3a', continuous:true, maxMs:15000,
+        score:said=>{ const n=norm(said); return n.length>=6?100:n.length>=3?70:n?40:0; }});
+    }
+    $('#again').onclick=()=>{ window.scrollTo({top:0,behavior:'smooth'}); setTimeout(spin,250); };
+  }
+  render();
+}
+
+/* ============================================================
    ⚙️ 關卡開關：老師在後台打開／關閉關卡（每位老師各自設定）
    存在 Google 試算表「關卡開關」；沒有後台時存在這台電腦
    ============================================================ */
@@ -2552,6 +2797,7 @@ const LEVEL_LIST = [
   {st:'s', stage:'🌱 第一階段：學會 Surface', v:'l1', no:'1',  zh:'詞語暖身', en:'Word Warm-up'},
   {st:'s', v:'l2', no:'2',  zh:'句型練習', en:'Sentence Patterns'},
   {st:'s', v:'lb', no:'3',  zh:'排句子', en:'Build the sentence'},
+  {st:'s', v:'lr', no:'🎡', zh:'句子轉盤', en:'Sentence Spinner'},
   {st:'d', stage:'🌳 第二階段：想通 Deep', v:'l3', no:'4',  zh:'和文文聊天', en:'Chat with Wenwen'},
   {st:'d', v:'l4', no:'5',  zh:'我來說一說', en:'Give a short talk'},
   {st:'d', v:'l5', no:'6',  zh:'進階挑戰', en:'Read, think & say'},
@@ -2952,7 +3198,7 @@ function viewLB(arg){
    ⭐ 我的詞庫：學生自己想學的運動詞語（老師收集，存在 Google 表格「我的詞庫」）
    每列：[學生（空白＝全班）, 中文, 拼音, 英文, 圖示, 例句, 例句拼音]
    ============================================================ */
-const DEFAULT_WORDS = [["Kai", "表情", "biǎo qíng", "facial expression", "😜", "他的表情很奇怪。", "tā de biǎo qíng hěn qí guài."], ["Kai", "奇怪", "qí guài", "weird, strange", "🤪", "我覺得這個運動很奇怪。", "wǒ jué de zhè ge yùn dòng hěn qí guài."], ["Kayla", "奧運", "ào yùn", "the Olympics", "🏅", "我想參加奧運。", "wǒ xiǎng cān jiā ào yùn."], ["Kayla", "昏倒", "hūn dǎo", "to faint", "😵", "天氣太熱，他昏倒了。", "tiān qì tài rè, tā hūn dǎo le."], ["Kayla", "球隊", "qiú duì", "team", "👥", "我們的球隊很厲害。", "wǒ men de qiú duì hěn lì hai."], ["Kayla", "站起來", "zhàn qǐ lái", "to stand up", "🧍", "他跌倒了，可是馬上站起來。", "tā dié dǎo le, kě shì mǎ shàng zhàn qǐ lái."], ["Kayla", "球拍", "qiú pāi", "racket", "🏸", "打網球要用球拍。", "dǎ wǎng qiú yào yòng qiú pāi."], ["Kayla", "徽章", "huī zhāng", "badge", "📛", "我有一個奧運徽章。", "wǒ yǒu yí ge ào yùn huī zhāng."], ["Alyna", "奧運", "ào yùn", "the Olympics", "🏅", "我想參加奧運。", "wǒ xiǎng cān jiā ào yùn."], ["Alyna", "昏倒", "hūn dǎo", "to faint", "😵", "天氣太熱，他昏倒了。", "tiān qì tài rè, tā hūn dǎo le."], ["Alyna", "坐著", "zuò zhe", "sitting", "🪑", "他坐著看比賽。", "tā zuò zhe kàn bǐ sài."], ["Penny", "球隊", "qiú duì", "team", "👥", "我們的球隊很厲害。", "wǒ men de qiú duì hěn lì hai."], ["Penny", "徽章", "huī zhāng", "badge", "📛", "我有一個奧運徽章。", "wǒ yǒu yí ge ào yùn huī zhāng."], ["Penny", "球拍", "qiú pāi", "racket", "🏸", "打網球要用球拍。", "dǎ wǎng qiú yào yòng qiú pāi."], ["Penny", "球場", "qiú chǎng", "court, field", "🏟️", "我們在球場打籃球。", "wǒ men zài qiú chǎng dǎ lán qiú."], ["Mila", "排球", "pái qiú", "volleyball", "🏐", "我喜歡打排球。", "wǒ xǐ huān dǎ pái qiú."], ["Mila", "女生", "nǚ shēng", "girl", "👧", "我們班的女生都很會打排球。", "wǒ men bān de nǚ shēng dōu hěn huì dǎ pái qiú."], ["Mila", "男生", "nán shēng", "boy", "👦", "男生和女生一起踢足球。", "nán shēng hé nǚ shēng yì qǐ tī zú qiú."], ["Mila", "計畫", "jì huà", "plan", "📝", "我們的計畫是星期六去游泳。", "wǒ men de jì huà shì xīng qí liù qù yóu yǒng."], ["Mila", "球網", "qiú wǎng", "net", "🥅", "球打到球網了。", "qiú dǎ dào qiú wǎng le."], ["Mila", "擊球", "jí qiú", "to hit the ball", "🏏", "他擊球擊得很好。", "tā jí qiú jí de hěn hǎo."], ["", "球場", "qiú chǎng", "court, field", "🏟️", "我們在球場打籃球。", "wǒ men zài qiú chǎng dǎ lán qiú."], ["", "球網", "qiú wǎng", "net", "🥅", "球打到球網了。", "qiú dǎ dào qiú wǎng le."], ["", "球拍", "qiú pāi", "racket", "🏸", "打網球要用球拍。", "dǎ wǎng qiú yào yòng qiú pāi."], ["", "跌倒", "dié dǎo", "to fall down", "🤕", "我跑步的時候跌倒了。", "wǒ pǎo bù de shí hou dié dǎo le."], ["", "球門", "qiú mén", "goal (the net you score in)", "⚽", "足球場上有兩個球門。", "zú qiú chǎng shàng yǒu liǎng ge qiú mén."], ["", "排球", "pái qiú", "volleyball", "🏐", "我喜歡打排球。", "wǒ xǐ huān dǎ pái qiú."], ["", "開心", "kāi xīn", "happy", "😄", "我覺得他們很開心。", "wǒ jué de tā men hěn kāi xīn."]];
+const DEFAULT_WORDS = [["學生A", "表情", "biǎo qíng", "facial expression", "😜", "他的表情很奇怪。", "tā de biǎo qíng hěn qí guài."], ["學生A", "奇怪", "qí guài", "weird, strange", "🤪", "我覺得這個運動很奇怪。", "wǒ jué de zhè ge yùn dòng hěn qí guài."], ["學生B", "奧運", "ào yùn", "the Olympics", "🏅", "我想參加奧運。", "wǒ xiǎng cān jiā ào yùn."], ["學生B", "昏倒", "hūn dǎo", "to faint", "😵", "天氣太熱，他昏倒了。", "tiān qì tài rè, tā hūn dǎo le."], ["學生B", "球隊", "qiú duì", "team", "👥", "我們的球隊很厲害。", "wǒ men de qiú duì hěn lì hai."], ["學生B", "站起來", "zhàn qǐ lái", "to stand up", "🧍", "他跌倒了，可是馬上站起來。", "tā dié dǎo le, kě shì mǎ shàng zhàn qǐ lái."], ["學生B", "球拍", "qiú pāi", "racket", "🏸", "打網球要用球拍。", "dǎ wǎng qiú yào yòng qiú pāi."], ["學生B", "徽章", "huī zhāng", "badge", "📛", "我有一個奧運徽章。", "wǒ yǒu yí ge ào yùn huī zhāng."], ["學生C", "奧運", "ào yùn", "the Olympics", "🏅", "我想參加奧運。", "wǒ xiǎng cān jiā ào yùn."], ["學生C", "昏倒", "hūn dǎo", "to faint", "😵", "天氣太熱，他昏倒了。", "tiān qì tài rè, tā hūn dǎo le."], ["學生C", "坐著", "zuò zhe", "sitting", "🪑", "他坐著看比賽。", "tā zuò zhe kàn bǐ sài."], ["學生D", "球隊", "qiú duì", "team", "👥", "我們的球隊很厲害。", "wǒ men de qiú duì hěn lì hai."], ["學生D", "徽章", "huī zhāng", "badge", "📛", "我有一個奧運徽章。", "wǒ yǒu yí ge ào yùn huī zhāng."], ["學生D", "球拍", "qiú pāi", "racket", "🏸", "打網球要用球拍。", "dǎ wǎng qiú yào yòng qiú pāi."], ["學生D", "球場", "qiú chǎng", "court, field", "🏟️", "我們在球場打籃球。", "wǒ men zài qiú chǎng dǎ lán qiú."], ["學生E", "排球", "pái qiú", "volleyball", "🏐", "我喜歡打排球。", "wǒ xǐ huān dǎ pái qiú."], ["學生E", "女生", "nǚ shēng", "girl", "👧", "我們班的女生都很會打排球。", "wǒ men bān de nǚ shēng dōu hěn huì dǎ pái qiú."], ["學生E", "男生", "nán shēng", "boy", "👦", "男生和女生一起踢足球。", "nán shēng hé nǚ shēng yì qǐ tī zú qiú."], ["學生E", "計畫", "jì huà", "plan", "📝", "我們的計畫是星期六去游泳。", "wǒ men de jì huà shì xīng qí liù qù yóu yǒng."], ["學生E", "球網", "qiú wǎng", "net", "🥅", "球打到球網了。", "qiú dǎ dào qiú wǎng le."], ["學生E", "擊球", "jí qiú", "to hit the ball", "🏏", "他擊球擊得很好。", "tā jí qiú jí de hěn hǎo."], ["", "球場", "qiú chǎng", "court, field", "🏟️", "我們在球場打籃球。", "wǒ men zài qiú chǎng dǎ lán qiú."], ["", "球網", "qiú wǎng", "net", "🥅", "球打到球網了。", "qiú dǎ dào qiú wǎng le."], ["", "球拍", "qiú pāi", "racket", "🏸", "打網球要用球拍。", "dǎ wǎng qiú yào yòng qiú pāi."], ["", "跌倒", "dié dǎo", "to fall down", "🤕", "我跑步的時候跌倒了。", "wǒ pǎo bù de shí hou dié dǎo le."], ["", "球門", "qiú mén", "goal (the net you score in)", "⚽", "足球場上有兩個球門。", "zú qiú chǎng shàng yǒu liǎng ge qiú mén."], ["", "排球", "pái qiú", "volleyball", "🏐", "我喜歡打排球。", "wǒ xǐ huān dǎ pái qiú."], ["", "開心", "kāi xīn", "happy", "😄", "我覺得他們很開心。", "wǒ jué de tā men hěn kāi xīn."]];
 let WORD_ROWS = store.get('sp_words', null) || DEFAULT_WORDS;
 /* ---------- 給學生的建議：說明用英文，中文詞語下面加拼音 ---------- */
 const PY_SYL = new Set('a ai an ang ao ba bai ban bang bao be bei ben beng ber bi bia bian biang biao bie bin bing biong biu bo bong bou bu bua buai buan buang bue bueng bui bun buo bv bvan bve bvn bü büe ca cai can cang cao ce cei cen ceng cer cha chai chan chang chao che chei chen cheng cher chi chia chian chiang chiao chie chin ching chiong chiu cho chong chou chu chua chuai chuan chuang chue chueng chui chun chuo chv chvan chve chvn chü chüe ci cia cian ciang ciao cie cin cing ciong ciu co cong cou cu cua cuai cuan cuang cue cueng cui cun cuo cv cvan cve cvn cü cüe da dai dan dang dao de dei den deng der di dia dian diang diao die din ding diong diu do dong dou du dua duai duan duang due dueng dui dun duo dv dvan dve dvn dü düe e ei en eng er fa fai fan fang fao fe fei fen feng fer fi fia fian fiang fiao fie fin fing fiong fiu fo fong fou fu fua fuai fuan fuang fue fueng fui fun fuo fv fvan fve fvn fü füe ga gai gan gang gao ge gei gen geng ger gi gia gian giang giao gie gin ging giong giu go gong gou gu gua guai guan guang gue gueng gui gun guo gv gvan gve gvn gü güe ha hai han hang hao he hei hen heng her hi hia hian hiang hiao hie hin hing hiong hiu ho hong hou hu hua huai huan huang hue hueng hui hun huo hv hvan hve hvn hü hüe i ia ian iang iao ie in ing iong iu ja jai jan jang jao je jei jen jeng jer ji jia jian jiang jiao jie jin jing jiong jiu jo jong jou ju jua juai juan juang jue jueng jui jun juo jv jvan jve jvn jü jüe ka kai kan kang kao ke kei ken keng ker ki kia kian kiang kiao kie kin king kiong kiu ko kong kou ku kua kuai kuan kuang kue kueng kui kun kuo kv kvan kve kvn kü küe la lai lan lang lao le lei len leng ler li lia lian liang liao lie lin ling liong liu lo long lou lu lua luai luan luang lue lueng lui lun luo lv lvan lve lvn lü lüe ma mai man mang mao me mei men meng mer mi mia mian miang miao mie min ming miong miu mo mong mou mu mua muai muan muang mue mueng mui mun muo mv mvan mve mvn mü müe na nai nan nang nao ne nei nen neng ner ni nia nian niang niao nie nin ning niong niu no nong nou nu nua nuai nuan nuang nue nueng nui nun nuo nv nvan nve nvn nü nüe o ong ou pa pai pan pang pao pe pei pen peng per pi pia pian piang piao pie pin ping piong piu po pong pou pu pua puai puan puang pue pueng pui pun puo pv pvan pve pvn pü püe qa qai qan qang qao qe qei qen qeng qer qi qia qian qiang qiao qie qin qing qiong qiu qo qong qou qu qua quai quan quang que queng qui qun quo qv qvan qve qvn qü qüe ra rai ran rang rao re rei ren reng rer ri ria rian riang riao rie rin ring riong riu ro rong rou ru rua ruai ruan ruang rue rueng rui run ruo rv rvan rve rvn rü rüe sa sai san sang sao se sei sen seng ser sha shai shan shang shao she shei shen sheng sher shi shia shian shiang shiao shie shin shing shiong shiu sho shong shou shu shua shuai shuan shuang shue shueng shui shun shuo shv shvan shve shvn shü shüe si sia sian siang siao sie sin sing siong siu so song sou su sua suai suan suang sue sueng sui sun suo sv svan sve svn sü süe ta tai tan tang tao te tei ten teng ter ti tia tian tiang tiao tie tin ting tiong tiu to tong tou tu tua tuai tuan tuang tue tueng tui tun tuo tv tvan tve tvn tü tüe u ua uai uan uang ue ueng ui un uo v van ve vn wa wai wan wang wao we wei wen weng wer wi wia wian wiang wiao wie win wing wiong wiu wo wong wou wu wua wuai wuan wuang wue wueng wui wun wuo wv wvan wve wvn wü wüe xa xai xan xang xao xe xei xen xeng xer xi xia xian xiang xiao xie xin xing xiong xiu xo xong xou xu xua xuai xuan xuang xue xueng xui xun xuo xv xvan xve xvn xü xüe ya yai yan yang yao ye yei yen yeng yer yi yia yian yiang yiao yie yin ying yiong yiu yo yong you yu yua yuai yuan yuang yue yueng yui yun yuo yv yvan yve yvn yü yüe za zai zan zang zao ze zei zen zeng zer zha zhai zhan zhang zhao zhe zhei zhen zheng zher zhi zhia zhian zhiang zhiao zhie zhin zhing zhiong zhiu zho zhong zhou zhu zhua zhuai zhuan zhuang zhue zhueng zhui zhun zhuo zhv zhvan zhve zhvn zhü zhüe zi zia zian ziang ziao zie zin zing ziong ziu zo zong zou zu zua zuai zuan zuang zue zueng zui zun zuo zv zvan zve zvn zü züe ü üe'.split(' '));
@@ -3105,7 +3351,7 @@ function viewLW(arg){
    第二階段 Deep 新關卡：🔍 小偵探（找規則）、🗂️ 分一分說理由、👫 我跟你一樣嗎
    內部代號 LD / LS / LC；畫面上的關卡編號見 LVNO
    ============================================================ */
-const LVNO = {LW:'★',L1:1,L2:2,LB:3,L3:4,L4:5,L5:6,LD:7,LS:8,LC:9,L6:10,L7:11,L8:12};
+const LVNO = {LW:'★',L1:1,L2:2,LB:3,LR:'3+',L3:4,L4:5,L5:6,LD:7,LS:8,LC:9,L6:10,L7:11,L8:12};
 function lvTag(id){ const p=String(id||'').split('-')[0]; return LVNO[p]!=null ? 'L'+LVNO[p] : p; }
 function rubyTok(t){ const i=t.indexOf('|'); if(i<0) return esc(t); return `<ruby>${esc(t.slice(0,i))}<rt>${esc(t.slice(i+1).replace(/_/g,' '))}</rt></ruby>`; }
 const tokHz = t=>t.split('|')[0];
@@ -3402,6 +3648,8 @@ function catalogUnit(C,H){
   C['G-flip-say']={L:'G', g:null, label:'遊戲：翻牌說詞語', kind:'game'};
   H.push({g:'LB'+uk(), h:'L3 排句子', zh:'排句子', en:'Build the sentence'});
   BUILD.forEach(x=>{ C['LB-'+x.id]={L:'LB', g:'LB'+uk(), label:'排句子：'+x.w.map(t=>t.split('|')[0]).join('')+x.end, kind:'read'}; ['beg','adv'].forEach(t=>C['LB-'+x.id+'-'+t]={L:'LB', g:'LB', label:'排句子（'+(t==='beg'?'初階':'進階')+'）：'+x.w.map(t2=>t2.split('|')[0]).join('')+x.end, kind:'order'}); });
+  H.push({g:'LR'+uk(), h:'L3+ 轉盤', zh:'句子轉盤', en:'Sentence spinner'});
+  [['1','照著說'],['2','加理由'],['3','問同伴'],['3a','同伴回答']].forEach(([t,z])=>C['LR-'+UP()+t]={L:'LR', g:'LR'+uk(), label:'句子轉盤（'+z+'）', kind:t==='1'?'read':'talk'});
   H.push({g:'L3'+uk(), h:'L4 對話', zh:'和文文對話', en:'Conversation with Wenwen'});
   DIALOG.forEach((t,i)=>C['L3-'+UP()+i]={L:'L3', g:'L3'+uk(), label:'文文：'+S_txt(t.bot(ctx)), kind:t.kind==='react'?'react':'dialog'});
   H.push({g:'L4'+uk(), h:'L5 說一說', zh:'說一段話', en:'Short talk'});
