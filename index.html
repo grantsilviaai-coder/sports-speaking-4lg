@@ -688,14 +688,14 @@ function buildPatterns(){
   // ❶ 喜歡什麼運動
   const like = {id:'like', name:'❶ 喜歡什麼運動', items:[]};
   ['lanqiu','youyong','zuqiu'].forEach(id=>{const s=SP[id];
-    like.items.push({id:'like-'+id, q:[W('你','nǐ'),W('喜歡','xǐhuan'),W('什麼','shénme'),W('運動','yùndòng'),Q], qen:'What sport do you like?',
-      cue:{e:s.e, tk:[st(s)], en:s.en}, frame:[W('我','wǒ'),W('喜歡','xǐhuan'),'_',D],
-      a:[W('我','wǒ'),W('喜歡','xǐhuan'),st(s),D], aen:`I like ${ing(s.en)}.`});
+    like.items.push({id:'like-'+id, q:[W('你','nǐ'),W('喜歡','xǐhuān'),W('什麼','shénme'),W('運動','yùndòng'),Q], qen:'What sport do you like?',
+      cue:{e:s.e, tk:[st(s)], en:s.en}, frame:[W('我','wǒ'),W('喜歡','xǐhuān'),'_',D],
+      a:[W('我','wǒ'),W('喜歡','xǐhuān'),st(s),D], aen:`I like ${ing(s.en)}.`});
   });
   {const a=SP.paobu,b=SP.youyong;
-    like.items.push({id:'like-two', q:[W('他','tā'),W('喜歡','xǐhuan'),W('什麼','shénme'),W('運動','yùndòng'),Q], qen:'What sport does he like?',
-      cue:{e:'👦 '+a.e+' '+b.e, tk:[st(a),W('、','、'),st(b)], en:a.en+', '+b.en}, frame:[W('他','tā'),W('喜歡','xǐhuan'),'_',C,W('也','yě'),W('喜歡','xǐhuan'),'_',D],
-      a:[W('他','tā'),W('喜歡','xǐhuan'),st(a),C,W('也','yě'),W('喜歡','xǐhuan'),st(b),D], aen:`He likes running, and he also likes swimming.`});}
+    like.items.push({id:'like-two', q:[W('他','tā'),W('喜歡','xǐhuān'),W('什麼','shénme'),W('運動','yùndòng'),Q], qen:'What sport does he like?',
+      cue:{e:'👦 '+a.e+' '+b.e, tk:[st(a),W('、','、'),st(b)], en:a.en+', '+b.en}, frame:[W('他','tā'),W('喜歡','xǐhuān'),'_',C,W('也','yě'),W('喜歡','xǐhuān'),'_',D],
+      a:[W('他','tā'),W('喜歡','xǐhuān'),st(a),C,W('也','yě'),W('喜歡','xǐhuān'),st(b),D], aen:`He likes running, and he also likes swimming.`});}
   P.push(like);
 
   // ❷ 會不會
@@ -729,9 +729,9 @@ function buildPatterns(){
   // ❺ 因為
   const why = {id:'why', name:'❺ 為什麼？因為…', items:[]};
   [['lanqiu','youqu'],['pashan','qingsong']].forEach(([id,d])=>{const s=SP[id],g=FEEL_ADJ[d];
-    why.items.push({id:'why-'+id, q:[W('你','nǐ'),W('為什麼','wèishénme'),W('喜歡','xǐhuan'),st(s),Q], qen:`Why do you like ${ing(s.en)}?`,
-      cue:{e:s.e+' '+g.e, tk:g.tk, en:g.en}, frame:[W('我','wǒ'),W('喜歡','xǐhuan'),st(s),C,W('因為','yīnwèi'),st(s),'_',D],
-      a:[W('我','wǒ'),W('喜歡','xǐhuan'),st(s),C,W('因為','yīnwèi'),st(s),...g.tk,D], aen:`I like ${ing(s.en)} because it ${g.en.replace('is ','is ')}.`});
+    why.items.push({id:'why-'+id, q:[W('你','nǐ'),W('為什麼','wèishénme'),W('喜歡','xǐhuān'),st(s),Q], qen:`Why do you like ${ing(s.en)}?`,
+      cue:{e:s.e+' '+g.e, tk:g.tk, en:g.en}, frame:[W('我','wǒ'),W('喜歡','xǐhuān'),st(s),C,W('因為','yīnwèi'),st(s),'_',D],
+      a:[W('我','wǒ'),W('喜歡','xǐhuān'),st(s),C,W('因為','yīnwèi'),st(s),...g.tk,D], aen:`I like ${ing(s.en)} because it ${g.en.replace('is ','is ')}.`});
   });
   P.push(why);
 
@@ -778,7 +778,7 @@ function buildPatterns(){
   const douPic=(id,q,qen,e,tk,en,frame,a,aen)=>dou.items.push({id:'dou-'+id, kind:'pic', q, qen, cue:{e, tk, en}, frame, a, aen});
   const douMerge=(id,pair,pairEn,_a,_b,a,aen,frame)=>dou.items.push({id:'dou-'+id, kind:'merge', q:DOU_Q, qen:'Combine the two sentences into one with 都 (both / all).',
       pair, pairEn, cue:{e:'🔗', tk:[W('都','dōu')], en:'both / all'}, frame, a, aen, how:'把兩句合成一句，說出來 Say it as ONE sentence:'});
-  const BA=W('爸爸','bàba'), MA=W('媽媽','māma'), HE=W('和','hé'), DOU=W('都','dōu'), XH=W('喜歡','xǐhuan'), YE=W('也','yě');
+  const BA=W('爸爸','bàba'), MA=W('媽媽','māma'), HE=W('和','hé'), DOU=W('都','dōu'), XH=W('喜歡','xǐhuān'), YE=W('也','yě');
   // 1 🖼️ 妹妹 羽毛球（原本的題目）
   [['妹妹','mèimei','👧','my younger sister','yumao'],['哥哥','gēge','👦','my older brother','bangqiu']].forEach(([h,p,e,en,id])=>{const s=SP[id];
     douPic(id, [W('你','nǐ'),HE,W(h,p),XH,W('什麼','shénme'),W('運動','yùndòng'),Q], `What sport do you and ${en} like?`,
@@ -837,7 +837,7 @@ let PATTERNS = buildPatterns();
 let TOPICS = [
   {id:'sport', name:'我最喜歡的運動 (L1)', e:'🏀', en:'My favorite sport',
    frames:[
-     {tk:[W('我','wǒ'),W('最','zuì'),W('喜歡','xǐhuan'),'_',D], en:'I like ___ the most.', re:/喜歡/},
+     {tk:[W('我','wǒ'),W('最','zuì'),W('喜歡','xǐhuān'),'_',D], en:'I like ___ the most.', re:/喜歡/},
      {tk:[W('因為','yīnwèi'),'_',W('很','hěn'),W('有趣','yǒuqù'),D], en:'Because ___ is fun.', re:/因為/},
      {tk:[W('我','wǒ'),W('每個星期','měi ge xīngqī'),'_',W('都','dōu'),W('去','qù'),'_',D], en:'Every ___ I go ___.', re:/星期|每天|週/},
      {tk:[W('我','wǒ'),'_',W('得','de'),'_',D], en:'I ___ (how well).', re:/得/},
@@ -845,7 +845,7 @@ let TOPICS = [
    ]},
   {id:'athlete', name:'我最喜歡的運動員 (L2)', e:'🏅', en:'My favorite athlete',
    frames:[
-     {tk:[W('我','wǒ'),W('最','zuì'),W('喜歡','xǐhuan'),W('的','de'),W('運動員','yùndòngyuán'),W('是','shì'),'_',D], en:'My favorite athlete is ___.', re:/運動員/},
+     {tk:[W('我','wǒ'),W('最','zuì'),W('喜歡','xǐhuān'),W('的','de'),W('運動員','yùndòngyuán'),W('是','shì'),'_',D], en:'My favorite athlete is ___.', re:/運動員/},
      {tk:[W('他','tā'),W('是','shì'),W('很','hěn'),W('有名','yǒumíng'),W('的','de'),'_',W('選手','xuǎnshǒu'),D], en:'He/She is a famous ___ player.', re:/選手|有名/},
      {tk:[W('他','tā'),W('長得','zhǎng de'),W('又','yòu'),'_',W('又','yòu'),'_',D], en:'He/She is both ___ and ___.', re:/長得|又.+又/},
      {tk:[W('他','tā'),'_',W('得','de'),W('很','hěn'),'_',D], en:'He/She ___ very ___.', re:/得/},
@@ -909,7 +909,7 @@ let L5 = [
    qs:[
      {type:'find', p:2, q:P('美美|Měi_měi 想|xiǎng 參加|cān_jiā 什麼|shén_me 社團|shè_tuán ？'), en:'Which club does Meimei want to join?', kw:[['游泳']],
       model:P('美美|Měi_měi 想|xiǎng 參加|cān_jiā 游泳社|yóu_yǒng_shè 。')},
-     {type:'find', p:2, q:P('美美|Měi_měi 為什麼|wèi_shén_me 喜歡|xǐ_huan 游泳|yóu_yǒng ？'), en:'Why does Meimei like swimming?', kw:[['涼快','身體','健康','涼']],
+     {type:'find', p:2, q:P('美美|Měi_měi 為什麼|wèi_shén_me 喜歡|xǐ_huān 游泳|yóu_yǒng ？'), en:'Why does Meimei like swimming?', kw:[['涼快','身體','健康','涼']],
       model:P('因為|yīn_wèi 夏天|xià_tiān 游泳|yóu_yǒng 很|hěn 涼快|liáng_kuai ， 而且|ér_qiě 對|duì 身體|shēn_tǐ 很|hěn 好|hǎo 。')},
      {type:'think', p:4, q:P('美美|Měi_měi 為什麼|wèi_shén_me 不想|bù_xiǎng 參加|cān_jiā 足球社|zú_qiú_shè ？'), en:"Why doesn't Meimei want to join the soccer club?", kw:[['太陽','曬','熱']],
       model:P('因為|yīn_wèi 足球社|zú_qiú_shè 在|zài 操場|cāo_chǎng 練習|liàn_xí ， 太陽|tài_yáng 很|hěn 大|dà ， 她|tā 怕|pà 曬太陽|shài_tài_yáng 。')},
@@ -929,7 +929,7 @@ let L5 = [
      ['堅持','jiānchí','to keep going, persist','🔥'],['夢想','mèngxiǎng','dream','🌈'],['實現','shíxiàn','to come true','✨'],
      ['佩服','pèifú','to admire','👏']],
    paras:[
-     {tk:P('林小魚|Lín_Xiǎo_yú 是|shì 一位|yí_wèi 有名|yǒu_míng 的|de 游泳|yóu_yǒng 選手|xuǎn_shǒu 。 你|nǐ 可能|kě_néng 不|bù 相信|xiāng_xìn ， 她|tā 小時候|xiǎo_shí_hou 很|hěn 怕|pà 水|shuǐ ， 連|lián 洗臉|xǐ_liǎn 都|dōu 不|bù 喜歡|xǐ_huan ！'),
+     {tk:P('林小魚|Lín_Xiǎo_yú 是|shì 一位|yí_wèi 有名|yǒu_míng 的|de 游泳|yóu_yǒng 選手|xuǎn_shǒu 。 你|nǐ 可能|kě_néng 不|bù 相信|xiāng_xìn ， 她|tā 小時候|xiǎo_shí_hou 很|hěn 怕|pà 水|shuǐ ， 連|lián 洗臉|xǐ_liǎn 都|dōu 不|bù 喜歡|xǐ_huān ！'),
       en:"Lin Xiaoyu is a famous swimmer. You might not believe it, but when she was little she was very afraid of water — she didn't even like washing her face!"},
      {tk:P('七歲|qī_suì 的|de 時候|shí_hou ， 媽媽|mā_ma 帶|dài 她|tā 去|qù 游泳池|yóu_yǒng_chí 學|xué 游泳|yóu_yǒng 。 一開始|yì_kāi_shǐ ， 她|tā 每天|měi_tiān 都|dōu 哭|kū ， 可是|kě_shì 她|tā 沒有|méi_yǒu 放棄|fàng_qì 。 她|tā 每天|měi_tiān 早上|zǎo_shang 五點|wǔ_diǎn 就|jiù 起床|qǐ_chuáng 練習|liàn_xí ， 慢慢地|màn_màn_de ， 她|tā 游得|yóu_de 越來越|yuè_lái_yuè 快|kuài 。'),
       en:'When she was seven, her mom took her to the pool to learn to swim. At first she cried every day, but she didn\'t give up. She got up at five every morning to practice, and little by little she swam faster and faster.'},
@@ -1612,11 +1612,11 @@ let DIALOG = [
     hint:c=>[W('我','wǒ'),W('叫','jiào'),'_',D], check:t=>/叫|是|名字/.test(t)||norm(t).length>=2,
     reply:c=>[W('哦','ó'),C,W('你好','nǐ hǎo'),X,W('很','hěn'),W('高興','gāoxìng'),W('認識','rènshi'),W('你','nǐ'),X], ren:'Oh, hi! Nice to meet you!' },
 
-  { bot:c=>[W('你','nǐ'),W('喜歡','xǐhuan'),W('什麼','shénme'),W('運動','yùndòng'),Q], en:()=>'What sport do you like?',
-    hint:c=>[W('我','wǒ'),W('喜歡','xǐhuan'),'_',D], check:(t,c)=>{ const s=detectSport(t); if(s) c.sport=s; return /喜歡/.test(t)||!!s },
+  { bot:c=>[W('你','nǐ'),W('喜歡','xǐhuān'),W('什麼','shénme'),W('運動','yùndòng'),Q], en:()=>'What sport do you like?',
+    hint:c=>[W('我','wǒ'),W('喜歡','xǐhuān'),'_',D], check:(t,c)=>{ const s=detectSport(t); if(s) c.sport=s; return /喜歡/.test(t)||!!s },
     reply:c=> same(c)
-      ? [W('真的嗎','zhēnde ma'),Q,W('我也是','wǒ yě shì'),X,W('我','wǒ'),W('跟','gēn'),W('你','nǐ'),W('一樣','yíyàng'),C,W('也','yě'),W('喜歡','xǐhuan'),W('游泳','yóuyǒng'),X]
-      : [W('是喔','shì o'),X,W('我','wǒ'),W('跟','gēn'),W('你','nǐ'),W('不一樣','bù yíyàng'),C,W('我','wǒ'),W('喜歡','xǐhuan'),W('游泳','yóuyǒng'),D],
+      ? [W('真的嗎','zhēnde ma'),Q,W('我也是','wǒ yě shì'),X,W('我','wǒ'),W('跟','gēn'),W('你','nǐ'),W('一樣','yíyàng'),C,W('也','yě'),W('喜歡','xǐhuān'),W('游泳','yóuyǒng'),X]
+      : [W('是喔','shì o'),X,W('我','wǒ'),W('跟','gēn'),W('你','nǐ'),W('不一樣','bù yíyàng'),C,W('我','wǒ'),W('喜歡','xǐhuān'),W('游泳','yóuyǒng'),D],
     ren:c=> same(c) ? "Really? Me too! I'm the same as you — I like swimming too!" : "Oh, really? I'm different from you. I like swimming." },
 
   { kind:'react', bot:c=>[W('我','wǒ'),W('每個星期六','měi ge xīngqīliù'),W('都','dōu'),W('去','qù'),W('游泳池','yóuyǒngchí'),W('游泳','yóuyǒng'),D], en:()=>'I go to the swimming pool every Saturday.',
@@ -1630,7 +1630,7 @@ let DIALOG = [
       : [W('對啊','duì a'),X,W('游泳','yóuyǒng'),W('很','hěn'),W('好玩','hǎowán'),X],
     ren:(c,said)=> /我也是|一樣/.test(norm(said||'')) && !/不一樣/.test(norm(said||'')) ? "Wow, we're the same!" : 'Yeah! Swimming is fun!' },
 
-  { bot:c=>[W('你','nǐ'),W('為什麼','wèishénme'),W('喜歡','xǐhuan'),st(c.sport),Q], en:c=>`Why do you like ${ing(c.sport.en)}?`,
+  { bot:c=>[W('你','nǐ'),W('為什麼','wèishénme'),W('喜歡','xǐhuān'),st(c.sport),Q], en:c=>`Why do you like ${ing(c.sport.en)}?`,
     hint:c=>[W('因為','yīnwèi'),st(c.sport),W('很','hěn'),'_',D], check:t=>/因為|有趣|好玩|輕鬆|簡單|有意思|喜歡/.test(t),
     reply:c=>[W('哦','ó'),C,W('原來如此','yuánlái rúcǐ'),X], ren:'Oh, I see!' },
 
@@ -1936,13 +1936,13 @@ let BLOCKS = [
   ['G2','G','你|nǐ 叫|jiào 什麼|shén_me 名字|míng_zi ？',['名字'],"What's your name?"],
   ['G3','G','我|wǒ 叫|jiào {N} 。',['叫'],'My name is …'],
   ['G4','G','很|hěn 高興|gāo_xìng 認識|rèn_shi 你|nǐ ！',['認識'],'Nice to meet you!'],
-  ['Q1','Q','你|nǐ 喜歡|xǐ_huan 什麼|shén_me 運動|yùn_dòng ？',['喜歡','運動'],'What sport do you like?'],
+  ['Q1','Q','你|nǐ 喜歡|xǐ_huān 什麼|shén_me 運動|yùn_dòng ？',['喜歡','運動'],'What sport do you like?'],
   ['Q2','Q','你|nǐ 會不會|huì_bú_huì {S} ？',['會'],'Can you …?'],
   ['Q3','Q','你|nǐ {S} {SV} 怎麼樣|zěn_me_yàng ？',['得','怎麼樣'],'How well do you …?'],
-  ['Q4','Q','你|nǐ 為什麼|wèi_shén_me 喜歡|xǐ_huan {S} ？',['為什麼'],'Why do you like …?'],
+  ['Q4','Q','你|nǐ 為什麼|wèi_shén_me 喜歡|xǐ_huān {S} ？',['為什麼'],'Why do you like …?'],
   ['Q5','Q','你|nǐ 覺得|jué_de {S} 怎麼樣|zěn_me_yàng ？',['覺得','怎麼樣'],'What do you think of …?'],
   ['Q6','Q','你|nǐ 每個星期|měi_ge_xīng_qī 幾|jǐ 去|qù {S} ？',['星期幾'],'Which day do you go …?'],
-  ['A1','A','我|wǒ 喜歡|xǐ_huan {S} 。',['喜歡'],'I like …'],
+  ['A1','A','我|wǒ 喜歡|xǐ_huān {S} 。',['喜歡'],'I like …'],
   ['A2','A','我|wǒ 很|hěn 會|huì {S} 。',['會'],"I'm good at …"],
   ['A3','A','我|wǒ 不太會|bú_tài_huì {S} 。',['不太會'],"I'm not very good at …"],
   ['A4','A','我|wǒ {S} {SV} 很好|hěn_hǎo 。',['得'],'I … very well.'],
@@ -2600,13 +2600,13 @@ const LR_DATA = {
     ],
     build(p){ const s=p.sport; return [W(p.who.h,p.who.py), W(p.when.h,p.when.py), W(s.h,s.py), W(s.v[0]+'得', s.v[1]+' de'), W(p.deg.h,p.deg.py), D]; },
     frame:'人物 ＋ 時間 ＋ 運動 ＋ 動詞得 ＋ 怎麼樣', frameEn:'Who + when + sport + verb得 + how well',
-    reasons:[['每天練習','měi tiān liàn xí','practices every day'],['很努力','hěn nǔ lì','works hard'],['很喜歡這個運動','hěn xǐ huan zhè ge yùn dòng','loves this sport'],
+    reasons:[['每天練習','měi tiān liàn xí','practices every day'],['很努力','hěn nǔ lì','works hard'],['很喜歡這個運動','hěn xǐ huān zhè ge yùn dòng','loves this sport'],
              ['是校隊的選手','shì xiào duì de xuǎn shǒu','is on the school team'],['那天很累','nà tiān hěn lèi','was tired that day'],['剛開始學','gāng kāi shǐ xué','just started learning']],
     questions(p){ const s=p.sport; const o=LR_DATA.q2.wheels[2].items.find(x=>x.h!==s.h && Math.random()<.5) || LR_DATA.q2.wheels[2].items.find(x=>x.h!==s.h);
       return [[W('你','nǐ'),W('會','huì'),W(s.h,s.py),W('嗎','ma'),Q],
               [W('你','nǐ'),W(s.h,s.py),W(s.v[0]+'得',s.v[1]+' de'),W('怎麼樣','zěn me yàng'),Q],
-              [W('你','nǐ'),W('喜歡','xǐ huan'),W(s.h,s.py),W('還是','hái shi'),W(o.h,o.py),Q],
-              [W('你','nǐ'),W('為什麼','wèi shén me'),W('喜歡','xǐ huan'),W(s.h,s.py),Q]]; }
+              [W('你','nǐ'),W('喜歡','xǐ huān'),W(s.h,s.py),W('還是','hái shi'),W(o.h,o.py),Q],
+              [W('你','nǐ'),W('為什麼','wèi shén me'),W('喜歡','xǐ huān'),W(s.h,s.py),Q]]; }
   },
   q3:{
     wheels:[
@@ -2633,10 +2633,10 @@ const LR_DATA = {
       if(taste) tk.push(C, W(v[0]+'起來', v[1]+' qǐ lái'), W(p.taste.h,p.taste.py));
       tk.push(D); return tk; },
     frame:'人物 ＋ 地點 ＋ 點了／吃了 ＋ 食物（，吃起來＋味道）', frameEn:'Who + where + ordered/ate + food (, it tastes …)',
-    reasons:[['很餓','hěn è','was hungry'],['喜歡吃辣的','xǐ huan chī là de','likes spicy food'],['那家餐廳很有名','nà jiā cān tīng hěn yǒu míng','that restaurant is famous'],
+    reasons:[['很餓','hěn è','was hungry'],['喜歡吃辣的','xǐ huān chī là de','likes spicy food'],['那家餐廳很有名','nà jiā cān tīng hěn yǒu míng','that restaurant is famous'],
              ['很便宜','hěn pián yi','it was cheap'],['朋友說很好吃','péng you shuō hěn hǎo chī','a friend said it’s tasty'],['天氣很熱','tiān qì hěn rè','the weather was hot']],
     questions(p){ const f=p.food, v=LR_DATA.q3.eatV(f); const others=LR_DATA.q3.wheels[3].items.filter(x=>x.h!==f.h && !!x.d===!!f.d); const o=others[Math.floor(Math.random()*others.length)];
-      return [[W('你','nǐ'),W('喜歡','xǐ huan'),W(v[0],v[1]),W(f.h,f.py),W('嗎','ma'),Q],
+      return [[W('你','nǐ'),W('喜歡','xǐ huān'),W(v[0],v[1]),W(f.h,f.py),W('嗎','ma'),Q],
               [W('你','nǐ'),W('覺得','jué de'),W(f.h,f.py),W(v[0]+'起來',v[1]+' qǐ lái'),W('怎麼樣','zěn me yàng'),Q],
               [W('你','nǐ'),W('要','yào'),W(v[0],v[1]),W(f.h,f.py),W('還是','hái shi'),W(o.h,o.py),Q],
               [W('你','nǐ'),W('常常','cháng cháng'),W('在','zài'),W('哪裡','nǎ lǐ'),W(v[0],v[1]),W(f.h,f.py),Q]]; }
@@ -4344,8 +4344,8 @@ function buildQ3(){
       '你|nǐ 要|yào 大杯|dà_bēi 還是|hái_shi 小杯|xiǎo_bēi 的|de 果汁|guǒ_zhī ？','Do you want a big or a small cup of juice?'),
     orq('👦 🍚 ❓ 🍜','吃飯|chī_fàn 還是|hái_shi 吃麵|chī_miàn','eat rice or noodles?','他|tā 要|yào _ 還是|hái_shi _ ？',
       '他|tā 要|yào 吃飯|chī_fàn 還是|hái_shi 吃麵|chī_miàn ？','Does he want rice or noodles?'),
-    orq('👦 🇨🇳 ❓ 🇺🇸','中國菜|Zhōng_guó_cài 還是|hái_shi 美國菜|Měi_guó_cài','Chinese food or American food?','哥哥|gē_ge 喜歡|xǐ_huan 吃|chī _ 還是|hái_shi _ ？',
-      '哥哥|gē_ge 喜歡|xǐ_huan 吃|chī 中國菜|Zhōng_guó_cài 還是|hái_shi 美國菜|Měi_guó_cài ？','Does my older brother like Chinese food or American food?'),
+    orq('👦 🇨🇳 ❓ 🇺🇸','中國菜|Zhōng_guó_cài 還是|hái_shi 美國菜|Měi_guó_cài','Chinese food or American food?','哥哥|gē_ge 喜歡|xǐ_huān 吃|chī _ 還是|hái_shi _ ？',
+      '哥哥|gē_ge 喜歡|xǐ_huān 吃|chī 中國菜|Zhōng_guó_cài 還是|hái_shi 美國菜|Měi_guó_cài ？','Does my older brother like Chinese food or American food?'),
     orq('👦 🍜 🔝 / 🤏','大碗|dà_wǎn 還是|hái_shi 小碗的|xiǎo_wǎn_de 牛肉麵|niú_ròu_miàn','a big or small bowl of beef noodles?','弟弟|dì_di 要|yào _ 還是|hái_shi _ 牛肉麵|niú_ròu_miàn ？',
       '弟弟|dì_di 要|yào 大碗|dà_wǎn 還是|hái_shi 小碗的|xiǎo_wǎn_de 牛肉麵|niú_ròu_miàn ？','Does my younger brother want a big or a small bowl of beef noodles?')
   ]);
@@ -4366,8 +4366,8 @@ function buildQ3(){
   const merge=(word,wpy,wen,s1,s2,pairEn,a,aen,frame)=>({kind:'merge', q:T(`用|yòng 「${word}」|「${wpy}」 把|bǎ 兩個|liǎng_ge 句子|jù_zi 合成|hé_chéng 一句|yí_jù ！`), qen:`Combine the two sentences into one with ${word} (${wen}).`,
     pair:T(s1+' '+s2), pairEn, cue:{e:'🔗', tk:T(`${word}|${wpy}`), en:wen}, frame:T(frame), a:T(a), aen, how:'把兩句合成一句，說出來 Say it as ONE sentence:'});
   pat('q3suoyi','❺ …，所以… (U2)',[
-    merge('所以','suǒ_yǐ','so','弟弟|dì_di 最|zuì 喜歡|xǐ_huan 吃|chī 甜點|tián_diǎn 。','他|tā 點了|diǎn_le 迷你|mí_nǐ 巧克力包|qiǎo_kè_lì_bāo 。','My younger brother loves desserts. He ordered mini chocolate buns.',
-      '弟弟|dì_di 最|zuì 喜歡|xǐ_huan 吃|chī 甜點|tián_diǎn ， 所以|suǒ_yǐ 他|tā 點了|diǎn_le 迷你|mí_nǐ 巧克力包|qiǎo_kè_lì_bāo 。','My younger brother loves desserts, so he ordered mini chocolate buns.','弟弟|dì_di 最|zuì 喜歡|xǐ_huan 吃|chī 甜點|tián_diǎn ， _ 。'),
+    merge('所以','suǒ_yǐ','so','弟弟|dì_di 最|zuì 喜歡|xǐ_huān 吃|chī 甜點|tián_diǎn 。','他|tā 點了|diǎn_le 迷你|mí_nǐ 巧克力包|qiǎo_kè_lì_bāo 。','My younger brother loves desserts. He ordered mini chocolate buns.',
+      '弟弟|dì_di 最|zuì 喜歡|xǐ_huān 吃|chī 甜點|tián_diǎn ， 所以|suǒ_yǐ 他|tā 點了|diǎn_le 迷你|mí_nǐ 巧克力包|qiǎo_kè_lì_bāo 。','My younger brother loves desserts, so he ordered mini chocolate buns.','弟弟|dì_di 最|zuì 喜歡|xǐ_huān 吃|chī 甜點|tián_diǎn ， _ 。'),
     merge('所以','suǒ_yǐ','so','我|wǒ 每天|měi_tiān 早|zǎo 睡|shuì 。','我|wǒ 都|dōu 很|hěn 早|zǎo 起床|qǐ_chuáng 。','I go to bed early every day. I always get up early.',
       '我|wǒ 每天|měi_tiān 早|zǎo 睡|shuì ， 所以|suǒ_yǐ 我|wǒ 都|dōu 很|hěn 早|zǎo 起床|qǐ_chuáng 。','I go to bed early every day, so I always get up early.','我|wǒ 每天|měi_tiān 早|zǎo 睡|shuì ， _ 。'),
     merge('所以','suǒ_yǐ','so','小明|Xiǎo_míng 每天|měi_tiān 運動|yùn_dòng 。','他|tā 很|hěn 健康|jiàn_kāng 。','Xiaoming exercises every day. He is very healthy.',
@@ -4418,12 +4418,12 @@ function buildQ3(){
   ]);
   const like=(q,qen,e,tk,en,frame,a,aen)=>({q:T(q), qen, cue:{e, tk:T(tk), en}, frame:T(frame), a:T(a), aen});
   pat('q3like','❾ 你喜歡吃／喝…嗎？ (U2)',[
-    like('你|nǐ 喜歡|xǐ_huan 吃|chī 小籠包|xiǎo_lóng_bāo 嗎|ma ？','Do you like soup dumplings?','🥟 😍','最|zuì 喜歡|xǐ_huan','like the most','我|wǒ _ 吃|chī 小籠包|xiǎo_lóng_bāo 。','我|wǒ 最|zuì 喜歡|xǐ_huan 吃|chī 小籠包|xiǎo_lóng_bāo 。','I like soup dumplings the most.'),
-    like('你|nǐ 喜歡|xǐ_huan 喝|hē 珍珠奶茶|zhēn_zhū_nǎi_chá 嗎|ma ？','Do you like bubble milk tea?','🧋 😄','很|hěn 喜歡|xǐ_huan','really like','我|wǒ _ 喝|hē 珍珠奶茶|zhēn_zhū_nǎi_chá 。','我|wǒ 很|hěn 喜歡|xǐ_huan 喝|hē 珍珠奶茶|zhēn_zhū_nǎi_chá 。','I really like bubble milk tea.'),
-    like('你|nǐ 喜歡|xǐ_huan 吃|chī 牛肉麵|niú_ròu_miàn 嗎|ma ？','Do you like beef noodles?','🍜 🙂','喜歡|xǐ_huan','like','我|wǒ _ 吃|chī 牛肉麵|niú_ròu_miàn 。','我|wǒ 喜歡|xǐ_huan 吃|chī 牛肉麵|niú_ròu_miàn 。','I like beef noodles.'),
-    like('你|nǐ 喜歡|xǐ_huan 吃|chī 青菜|qīng_cài 嗎|ma ？','Do you like vegetables?','🥬 😐','不太|bú_tài 喜歡|xǐ_huan','don’t really like','我|wǒ _ 吃|chī 青菜|qīng_cài 。','我|wǒ 不太|bú_tài 喜歡|xǐ_huan 吃|chī 青菜|qīng_cài 。','I don’t really like vegetables.'),
-    like('你|nǐ 喜歡|xǐ_huan 喝|hē 咖啡|kā_fēi 嗎|ma ？','Do you like coffee?','☕ 🙁','很|hěn 不|bù 喜歡|xǐ_huan','really don’t like','我|wǒ _ 喝|hē 咖啡|kā_fēi 。','我|wǒ 很|hěn 不|bù 喜歡|xǐ_huan 喝|hē 咖啡|kā_fēi 。','I really don’t like coffee.'),
-    like('你|nǐ 喜歡|xǐ_huan 吃|chī 臭豆腐|chòu_dòu_fu 嗎|ma ？','Do you like stinky tofu?','🤢 😫','最|zuì 不|bù 喜歡|xǐ_huan','like the least','我|wǒ _ 吃|chī 臭豆腐|chòu_dòu_fu 。','我|wǒ 最|zuì 不|bù 喜歡|xǐ_huan 吃|chī 臭豆腐|chòu_dòu_fu 。','I like stinky tofu the least.')
+    like('你|nǐ 喜歡|xǐ_huān 吃|chī 小籠包|xiǎo_lóng_bāo 嗎|ma ？','Do you like soup dumplings?','🥟 😍','最|zuì 喜歡|xǐ_huān','like the most','我|wǒ _ 吃|chī 小籠包|xiǎo_lóng_bāo 。','我|wǒ 最|zuì 喜歡|xǐ_huān 吃|chī 小籠包|xiǎo_lóng_bāo 。','I like soup dumplings the most.'),
+    like('你|nǐ 喜歡|xǐ_huān 喝|hē 珍珠奶茶|zhēn_zhū_nǎi_chá 嗎|ma ？','Do you like bubble milk tea?','🧋 😄','很|hěn 喜歡|xǐ_huān','really like','我|wǒ _ 喝|hē 珍珠奶茶|zhēn_zhū_nǎi_chá 。','我|wǒ 很|hěn 喜歡|xǐ_huān 喝|hē 珍珠奶茶|zhēn_zhū_nǎi_chá 。','I really like bubble milk tea.'),
+    like('你|nǐ 喜歡|xǐ_huān 吃|chī 牛肉麵|niú_ròu_miàn 嗎|ma ？','Do you like beef noodles?','🍜 🙂','喜歡|xǐ_huān','like','我|wǒ _ 吃|chī 牛肉麵|niú_ròu_miàn 。','我|wǒ 喜歡|xǐ_huān 吃|chī 牛肉麵|niú_ròu_miàn 。','I like beef noodles.'),
+    like('你|nǐ 喜歡|xǐ_huān 吃|chī 青菜|qīng_cài 嗎|ma ？','Do you like vegetables?','🥬 😐','不太|bú_tài 喜歡|xǐ_huān','don’t really like','我|wǒ _ 吃|chī 青菜|qīng_cài 。','我|wǒ 不太|bú_tài 喜歡|xǐ_huān 吃|chī 青菜|qīng_cài 。','I don’t really like vegetables.'),
+    like('你|nǐ 喜歡|xǐ_huān 喝|hē 咖啡|kā_fēi 嗎|ma ？','Do you like coffee?','☕ 🙁','很|hěn 不|bù 喜歡|xǐ_huān','really don’t like','我|wǒ _ 喝|hē 咖啡|kā_fēi 。','我|wǒ 很|hěn 不|bù 喜歡|xǐ_huān 喝|hē 咖啡|kā_fēi 。','I really don’t like coffee.'),
+    like('你|nǐ 喜歡|xǐ_huān 吃|chī 臭豆腐|chòu_dòu_fu 嗎|ma ？','Do you like stinky tofu?','🤢 😫','最|zuì 不|bù 喜歡|xǐ_huān','like the least','我|wǒ _ 吃|chī 臭豆腐|chòu_dòu_fu 。','我|wǒ 最|zuì 不|bù 喜歡|xǐ_huān 吃|chī 臭豆腐|chòu_dòu_fu 。','I like stinky tofu the least.')
   ]);
 
   /* ---------- 排句子 ---------- */
@@ -4442,7 +4442,7 @@ function buildQ3(){
     {id:'q3b12', en:'Soup dumplings taste hot.', w:['小籠包|xiǎo_lóng_bāo','吃起來|chī_qǐ_lái','燙燙的|tàng_tàng_de'], g:[1,1,1], x:['聞起來|wén_qǐ_lái'], end:'。'},
     {id:'q3b13', en:'The beef noodles were so good that I ate two bowls.', w:['牛肉麵|niú_ròu_miàn','太|tài','好吃|hǎo_chī','了|le','所以|suǒ_yǐ','我|wǒ','吃了|chī_le','兩碗|liǎng_wǎn'], g:[1,3,1,3], x:['可是|kě_shì'], end:'。'},
     {id:'q3b14', en:'Please give me two pairs of chopsticks.', w:['請|qǐng','給|gěi','我|wǒ','兩雙|liǎng_shuāng','筷子|kuài_zi'], g:[3,1,1], x:['兩張|liǎng_zhāng'], end:'。'},
-    {id:'q3b15', en:'Our whole family likes Chinese food.', w:['我們|wǒ_men','一家人|yì_jiā_rén','都|dōu','喜歡|xǐ_huan','吃|chī','中國菜|Zhōng_guó_cài'], g:[2,1,3], x:['也|yě'], end:'。'},
+    {id:'q3b15', en:'Our whole family likes Chinese food.', w:['我們|wǒ_men','一家人|yì_jiā_rén','都|dōu','喜歡|xǐ_huān','吃|chī','中國菜|Zhōng_guó_cài'], g:[2,1,3], x:['也|yě'], end:'。'},
     {id:'q3b16', en:'Mom ordered two plates of stir-fried vegetables.', w:['媽媽|mā_ma','點了|diǎn_le','兩盤|liǎng_pán','炒青菜|chǎo_qīng_cài'], g:[1,1,2], x:['兩杯|liǎng_bēi'], end:'。'}
   ];
 
@@ -4474,7 +4474,7 @@ function buildQ3deep(QA){
     { bot:c=>T('請問|qǐng_wèn ， 你|nǐ 要|yào 點|diǎn 什麼|shén_me ？'), en:()=>'Excuse me, what would you like to order?',
       hint:c=>T('我|wǒ 要|yào 點|diǎn _ 。'), check:(t,c)=>{ const f=detectSport(t); if(f) c.food=f; return /點|要|請給|我/.test(t)||!!f; },
       reply:c=>[W('好的','hǎo de'),C,st(c.food),D], ren:c=>`OK, ${c.food.en}.` },
-    { kind:'react', bot:c=>T('我們|wǒ_men 的|de 酸辣湯|suān_là_tāng 很|hěn 有名|yǒu_míng 喔|o ！ 很多|hěn_duō 客人|kè_rén 都|dōu 很|hěn 喜歡|xǐ_huan 。'), en:()=>'Our hot and sour soup is famous! Lots of customers love it.',
+    { kind:'react', bot:c=>T('我們|wǒ_men 的|de 酸辣湯|suān_là_tāng 很|hěn 有名|yǒu_míng 喔|o ！ 很多|hěn_duō 客人|kè_rén 都|dōu 很|hěn 喜歡|xǐ_huān 。'), en:()=>'Our hot and sour soup is famous! Lots of customers love it.',
       hint:c=>[...T('真的嗎|zhēn_de_ma ？'),OR_,...T('是喔|shì_o ！'),OR_,...T('聽起來|tīng_qǐ_lái 很|hěn 不錯|bú_cuò ！')],
       good:['真的','是喔','是哦','哦','喔','不錯','聽起來','好','哇'], bad:['沒關係','不一樣','謝謝光臨'],
       tip:c=>T('文文|Wén_wen 在|zài 介紹|jiè_shào 好吃|hǎo_chī 的|de 湯|tāng ， 可以|kě_yǐ 說|shuō 「 真的嗎|zhēn_de_ma ？ 」 或|huò 「 聽起來|tīng_qǐ_lái 很|hěn 不錯|bú_cuò ！ 」'),
@@ -4493,13 +4493,13 @@ function buildQ3deep(QA){
     { bot:c=>[W('這','zhè'),W('是','shì'),W('你','nǐ'),W('的','de'),st(c.food),D,st(c.food),VQ(c.food),W('怎麼樣','zěnmeyàng'),Q], en:c=>`Here is your ${c.food.en}. How does it taste?`,
       hint:c=>[st(c.food),VQ(c.food),W('又','yòu'),W('香','xiāng'),W('又','yòu'),W('好吃','hǎochī'),D], check:t=>/起來|好吃|好喝|香|甜|辣|酸|鹹|苦|美味|燙|不錯/.test(t),
       reply:c=>T('太好了|tài_hǎo_le ！'), ren:'Great!' },
-    { kind:'react', bot:c=>T('我|wǒ 最|zuì 喜歡|xǐ_huan 吃|chī 臭豆腐|chòu_dòu_fu ！ 雖然|suī_rán 臭豆腐|chòu_dòu_fu 聞起來|wén_qǐ_lái 臭臭的|chòu_chòu_de ， 可是|kě_shì 吃起來|chī_qǐ_lái 很|hěn 香|xiāng 。'),
+    { kind:'react', bot:c=>T('我|wǒ 最|zuì 喜歡|xǐ_huān 吃|chī 臭豆腐|chòu_dòu_fu ！ 雖然|suī_rán 臭豆腐|chòu_dòu_fu 聞起來|wén_qǐ_lái 臭臭的|chòu_chòu_de ， 可是|kě_shì 吃起來|chī_qǐ_lái 很|hěn 香|xiāng 。'),
       en:()=>'I love stinky tofu the most! Although it smells stinky, it tastes great.',
       hint:c=>[...T('真的嗎|zhēn_de_ma ？'),OR_,...T('我|wǒ 跟|gēn 你|nǐ 一樣|yí_yàng ！'),OR_,...T('我|wǒ 跟|gēn 你|nǐ 不一樣|bù_yí_yàng 。')],
       good:['真的','是喔','是哦','哦','喔','一樣','我也是','原來','不一樣','我也'], bad:['太好了','沒關係','謝謝光臨'],
-      tip:c=>T('文文|Wén_wen 在|zài 說|shuō 她|tā 喜歡|xǐ_huan 的|de 食物|shí_wù ， 可以|kě_yǐ 說|shuō 「 真的嗎|zhēn_de_ma ？ 」 或|huò 「 我|wǒ 跟|gēn 你|nǐ 一樣|yí_yàng ／ 不一樣|bù_yí_yàng 」 。'),
+      tip:c=>T('文文|Wén_wen 在|zài 說|shuō 她|tā 喜歡|xǐ_huān 的|de 食物|shí_wù ， 可以|kě_yǐ 說|shuō 「 真的嗎|zhēn_de_ma ？ 」 或|huò 「 我|wǒ 跟|gēn 你|nǐ 一樣|yí_yàng ／ 不一樣|bù_yí_yàng 」 。'),
       tipEn:'Wenwen is telling you what she likes. Try "Really?" or "Same as you / different from you".',
-      reply:(c,said)=> /不一樣|不喜歡|不愛/.test(norm(said||'')) ? T('沒關係|méi_guān_xi ， 每個人|měi_ge_rén 都|dōu 不一樣|bù_yí_yàng ！') : T('哇|wa ， 你|nǐ 也|yě 喜歡|xǐ_huan 嗎|ma ？ 太好了|tài_hǎo_le ！'),
+      reply:(c,said)=> /不一樣|不喜歡|不愛/.test(norm(said||'')) ? T('沒關係|méi_guān_xi ， 每個人|měi_ge_rén 都|dōu 不一樣|bù_yí_yàng ！') : T('哇|wa ， 你|nǐ 也|yě 喜歡|xǐ_huān 嗎|ma ？ 太好了|tài_hǎo_le ！'),
       ren:(c,said)=> /不一樣|不喜歡|不愛/.test(norm(said||'')) ? "That's OK, everyone is different!" : 'Wow, you like it too? Great!' },
     { bot:c=>T('這些|zhè_xiē 菜|cài 要不要|yào_bú_yào 打包|dǎ_bāo ？'), en:()=>'Would you like to take these dishes home?',
       hint:c=>[...T('要|yào ， 請|qǐng 幫|bāng 我|wǒ 打包|dǎ_bāo 。'),OR_,...T('不要|bú_yào ， 謝謝|xiè_xie 。')], check:t=>/要|打包|謝謝|好|不用/.test(t),
@@ -4516,11 +4516,11 @@ function buildQ3deep(QA){
   const TOPICS = [
     {id:'q3fav', name:'我最喜歡的食物 (U1)', e:'🍜', en:'My favorite food',
      frames:[
-       {tk:T('我|wǒ 最|zuì 喜歡|xǐ_huan 吃|chī ／ 喝|hē _ 。'), en:'I like eating / drinking ___ the most.', re:/最喜歡|最愛/},
+       {tk:T('我|wǒ 最|zuì 喜歡|xǐ_huān 吃|chī ／ 喝|hē _ 。'), en:'I like eating / drinking ___ the most.', re:/最喜歡|最愛/},
        {tk:T('_ 吃起來|chī_qǐ_lái 又|yòu _ 又|yòu _ 。'), en:'___ tastes both ___ and ___.', re:/起來/},
        {tk:T('我|wǒ 常常|cháng_cháng 去|qù _ 吃飯|chī_fàn 。'), en:'I often go to ___ to eat.', re:/去|餐廳/},
        {tk:T('我|wǒ 每次|měi_cì 都|dōu 點|diǎn _ 和|hé _ 。'), en:'I always order ___ and ___.', re:/點/},
-       {tk:T('因為|yīn_wèi _ ， 所以|suǒ_yǐ 我|wǒ 很|hěn 喜歡|xǐ_huan 。'), en:'Because ___, so I like it a lot.', re:/所以|因為/}
+       {tk:T('因為|yīn_wèi _ ， 所以|suǒ_yǐ 我|wǒ 很|hěn 喜歡|xǐ_huān 。'), en:'Because ___, so I like it a lot.', re:/所以|因為/}
      ]},
     {id:'q3meal', name:'我去餐廳吃飯 (U2)', e:'🥢', en:'Eating at a restaurant',
      frames:[
@@ -4546,7 +4546,7 @@ function buildQ3deep(QA){
        {who:'服務生', av:'🤵', tk:T('有|yǒu 豬肉|zhū_ròu 、 海鮮|hǎi_xiān 、 蛋|dàn ， 還有|hái_yǒu 青菜|qīng_cài 。'), en:'There is pork, seafood, egg, and also vegetables.'},
        {who:'阿明', av:'👦', tk:T('好|hǎo ， 我們|wǒ_men 點|diǎn 什錦炒麵|shí_jǐn_chǎo_miàn 。'), en:"OK, we'll order the mixed fried noodles."},
        {who:'爸爸', av:'👨', tk:T('阿明|Ā_míng ， 你|nǐ 要|yào 喝|hē 酸辣湯|suān_là_tāng 嗎|ma ？'), en:'Aming, do you want hot and sour soup?'},
-       {who:'阿明', av:'👦', tk:T('我|wǒ 不|bù 喜歡|xǐ_huan 吃|chī 太|tài 辣|là 的|de 食物|shí_wù 。'), en:"I don't like food that's too spicy."},
+       {who:'阿明', av:'👦', tk:T('我|wǒ 不|bù 喜歡|xǐ_huān 吃|chī 太|tài 辣|là 的|de 食物|shí_wù 。'), en:"I don't like food that's too spicy."},
        {who:'爸爸', av:'👨', tk:T('酸辣湯|suān_là_tāng 有一點|yǒu_yì_diǎn 酸|suān ， 有一點|yǒu_yì_diǎn 辣|là ， 可是|kě_shì 不會|bú_huì 很|hěn 辣|là 。'), en:"Hot and sour soup is a little sour and a little spicy, but it isn't very spicy."},
        {who:'阿明', av:'👦', tk:T('好|hǎo ！ 我|wǒ 試一試|shì_yí_shì ！'), en:"OK! I'll give it a try!"},
        {who:'服務生', av:'🤵', tk:T('要|yào 吃|chī 甜點|tián_diǎn 嗎|ma ？'), en:'Would you like dessert?'},
@@ -4559,16 +4559,16 @@ function buildQ3deep(QA){
         model:T('他們|tā_men 喝|hē 一杯|yì_bēi 茶|chá 和|hé 兩杯|liǎng_bēi 水|shuǐ 。')},
        {type:'find', p:5, q:T('什錦炒麵|shí_jǐn_chǎo_miàn 裡|lǐ 有|yǒu 什麼|shén_me ？'), en:'What is in the mixed fried noodles?', kw:[['豬肉','肉'],['海鮮'],['蛋'],['青菜','菜']],
         model:T('什錦炒麵|shí_jǐn_chǎo_miàn 裡|lǐ 有|yǒu 豬肉|zhū_ròu 、 海鮮|hǎi_xiān 、 蛋|dàn ， 還有|hái_yǒu 青菜|qīng_cài 。')},
-       {type:'find', p:8, q:T('阿明|Ā_míng 不|bù 喜歡|xǐ_huan 什麼樣|shén_me_yàng 的|de 食物|shí_wù ？'), en:'What kind of food does Aming not like?', kw:[['辣']],
-        model:T('阿明|Ā_míng 不|bù 喜歡|xǐ_huan 吃|chī 太|tài 辣|là 的|de 食物|shí_wù 。')},
+       {type:'find', p:8, q:T('阿明|Ā_míng 不|bù 喜歡|xǐ_huān 什麼樣|shén_me_yàng 的|de 食物|shí_wù ？'), en:'What kind of food does Aming not like?', kw:[['辣']],
+        model:T('阿明|Ā_míng 不|bù 喜歡|xǐ_huān 吃|chī 太|tài 辣|là 的|de 食物|shí_wù 。')},
        {type:'find', p:9, q:T('酸辣湯|suān_là_tāng 喝起來|hē_qǐ_lái 怎麼樣|zěn_me_yàng ？'), en:'How does hot and sour soup taste?', kw:[['酸'],['辣']],
         model:T('酸辣湯|suān_là_tāng 有一點|yǒu_yì_diǎn 酸|suān ， 有一點|yǒu_yì_diǎn 辣|là ， 可是|kě_shì 不會|bú_huì 很|hěn 辣|là 。')},
        {type:'find', p:14, q:T('芒果冰|máng_guǒ_bīng 吃起來|chī_qǐ_lái 怎麼樣|zěn_me_yàng ？'), en:'How does mango shaved ice taste?', kw:[['酸'],['甜'],['好吃']],
         model:T('芒果冰|máng_guǒ_bīng 有一點|yǒu_yì_diǎn 酸|suān ， 有一點|yǒu_yì_diǎn 甜|tián ， 很|hěn 好吃|hǎo_chī 。')},
-       {type:'think', p:'8、9、10', q:T('阿明|Ā_míng 不|bù 喜歡|xǐ_huan 辣|là ， 為什麼|wèi_shén_me 還是|hái_shi 想|xiǎng 試一試|shì_yí_shì 酸辣湯|suān_là_tāng ？'), en:"Aming doesn't like spicy food. Why does he still want to try the soup?", kw:[['不會很辣','不辣','一點','不會']],
+       {type:'think', p:'8、9、10', q:T('阿明|Ā_míng 不|bù 喜歡|xǐ_huān 辣|là ， 為什麼|wèi_shén_me 還是|hái_shi 想|xiǎng 試一試|shì_yí_shì 酸辣湯|suān_là_tāng ？'), en:"Aming doesn't like spicy food. Why does he still want to try the soup?", kw:[['不會很辣','不辣','一點','不會']],
         model:T('因為|yīn_wèi 爸爸|bà_ba 說|shuō 酸辣湯|suān_là_tāng 有一點|yǒu_yì_diǎn 辣|là ， 可是|kě_shì 不會|bú_huì 很|hěn 辣|là 。')},
-       {type:'you', q:T('你|nǐ 喜歡|xǐ_huan 吃|chī 辣|là 的|de 食物|shí_wù 嗎|ma ？ 為什麼|wèi_shén_me ？'), en:'Do you like spicy food? Why?', kw:[['喜歡','愛'],['因為','所以','起來']],
-        model:T('我|wǒ 不太|bú_tài 喜歡|xǐ_huan 吃|chī 辣|là 的|de 食物|shí_wù ， 因為|yīn_wèi 太|tài 辣|là 的|de 食物|shí_wù 吃起來|chī_qǐ_lái 很|hěn 燙|tàng 。')}
+       {type:'you', q:T('你|nǐ 喜歡|xǐ_huān 吃|chī 辣|là 的|de 食物|shí_wù 嗎|ma ？ 為什麼|wèi_shén_me ？'), en:'Do you like spicy food? Why?', kw:[['喜歡','愛'],['因為','所以','起來']],
+        model:T('我|wǒ 不太|bú_tài 喜歡|xǐ_huān 吃|chī 辣|là 的|de 食物|shí_wù ， 因為|yīn_wèi 太|tài 辣|là 的|de 食物|shí_wù 吃起來|chī_qǐ_lái 很|hěn 燙|tàng 。')}
      ]},
 
    { id:'q3B', name:'爸爸的生日', e:'🎂', kind:'短文 Story', en:"Dad's Birthday Dinner",
@@ -4576,13 +4576,13 @@ function buildQ3deep(QA){
        ['玉米湯','yùmǐ tāng','corn soup','🌽'],['汽水','qìshuǐ','soda','🥤'],['蛋糕','dàngāo','cake','🍰'],['口味','kǒuwèi','flavor','👅'],
        ['唱','chàng','to sing','🎤'],['已經','yǐjīng','already','✅'],['一大塊','yí dà kuài','a big piece','🍰']],
      paras:[
-       {tk:T('我們|wǒ_men 一家人|yì_jiā_rén 都|dōu 喜歡|xǐ_huan 吃|chī 中國菜|Zhōng_guó_cài 。 星期天|xīng_qī_tiān 是|shì 爸爸|bà_ba 的|de 生日|shēng_rì ， 晚上|wǎn_shang 七點|qī_diǎn ， 我們|wǒ_men 全家|quán_jiā 一起|yì_qǐ 去|qù 一家|yì_jiā 中國|Zhōng_guó 餐廳|cān_tīng 吃|chī 晚飯|wǎn_fàn 。'),
+       {tk:T('我們|wǒ_men 一家人|yì_jiā_rén 都|dōu 喜歡|xǐ_huān 吃|chī 中國菜|Zhōng_guó_cài 。 星期天|xīng_qī_tiān 是|shì 爸爸|bà_ba 的|de 生日|shēng_rì ， 晚上|wǎn_shang 七點|qī_diǎn ， 我們|wǒ_men 全家|quán_jiā 一起|yì_qǐ 去|qù 一家|yì_jiā 中國|Zhōng_guó 餐廳|cān_tīng 吃|chī 晚飯|wǎn_fàn 。'),
         en:"Our whole family loves Chinese food. Sunday was Dad's birthday. At seven in the evening, our whole family went to a Chinese restaurant for dinner."},
        {tk:T('我們|wǒ_men 點了|diǎn_le 很多|hěn_duō 菜|cài 。 爸爸|bà_ba 點了|diǎn_le 一盤|yì_pán 炒牛肉|chǎo_niú_ròu ， 媽媽|mā_ma 點了|diǎn_le 兩盤|liǎng_pán 炒青菜|chǎo_qīng_cài ， 我|wǒ 點了|diǎn_le 一盤|yì_pán 又|yòu 酸|suān 又|yòu 甜|tián 的|de 糖醋魚|táng_cù_yú ， 我們|wǒ_men 還|hái 點了|diǎn_le 一碗|yì_wǎn 玉米湯|yù_mǐ_tāng 和|hé 四碗|sì_wǎn 白飯|bái_fàn 。 弟弟|dì_di 只|zhǐ 點了|diǎn_le 一杯|yì_bēi 汽水|qì_shuǐ 。'),
         en:'We ordered lots of dishes. Dad ordered a plate of stir-fried beef, Mom ordered two plates of stir-fried vegetables, and I ordered a plate of sweet and sour fish. We also ordered a bowl of corn soup and four bowls of rice. My little brother only ordered a soda.'},
-       {tk:T('弟弟|dì_di 不會|bú_huì 用|yòng 筷子|kuài_zi ， 所以|suǒ_yǐ 服務生|fú_wù_shēng 給|gěi 他|tā 湯匙|tāng_chí 、 叉子|chā_zi 和|hé 一個|yí_ge 小盤子|xiǎo_pán_zi 。 我|wǒ 不|bù 喜歡|xǐ_huan 吃|chī 炒牛肉|chǎo_niú_ròu ， 因為|yīn_wèi 炒牛肉|chǎo_niú_ròu 吃起來|chī_qǐ_lái 太|tài 辣|là 了|le 。 玉米湯|yù_mǐ_tāng 喝起來|hē_qǐ_lái 甜甜的|tián_tián_de ， 所以|suǒ_yǐ 我們|wǒ_men 都|dōu 把|bǎ 湯|tāng 喝完|hē_wán 了|le ！'),
+       {tk:T('弟弟|dì_di 不會|bú_huì 用|yòng 筷子|kuài_zi ， 所以|suǒ_yǐ 服務生|fú_wù_shēng 給|gěi 他|tā 湯匙|tāng_chí 、 叉子|chā_zi 和|hé 一個|yí_ge 小盤子|xiǎo_pán_zi 。 我|wǒ 不|bù 喜歡|xǐ_huān 吃|chī 炒牛肉|chǎo_niú_ròu ， 因為|yīn_wèi 炒牛肉|chǎo_niú_ròu 吃起來|chī_qǐ_lái 太|tài 辣|là 了|le 。 玉米湯|yù_mǐ_tāng 喝起來|hē_qǐ_lái 甜甜的|tián_tián_de ， 所以|suǒ_yǐ 我們|wǒ_men 都|dōu 把|bǎ 湯|tāng 喝完|hē_wán 了|le ！'),
         en:"My little brother can't use chopsticks, so the waiter gave him a spoon, a fork and a small plate. I don't like the stir-fried beef because it's too spicy. The corn soup tasted sweet, so we finished all of it!"},
-       {tk:T('一|yì 吃完|chī_wán 飯|fàn ， 我們|wǒ_men 就|jiù 吃|chī 生日|shēng_rì 蛋糕|dàn_gāo 。 爸爸|bà_ba 喜歡|xǐ_huan 吃|chī 巧克力|qiǎo_kè_lì ， 所以|suǒ_yǐ 我們|wǒ_men 買|mǎi 巧克力|qiǎo_kè_lì 口味|kǒu_wèi 的|de 蛋糕|dàn_gāo 。 雖然|suī_rán 已經|yǐ_jīng 吃了|chī_le 很多|hěn_duō 東西|dōng_xi ， 可是|kě_shì 我|wǒ 還是|hái_shi 吃了|chī_le 一大塊|yí_dà_kuài 蛋糕|dàn_gāo ， 甜甜的|tián_tián_de 真|zhēn 好吃|hǎo_chī ！'),
+       {tk:T('一|yì 吃完|chī_wán 飯|fàn ， 我們|wǒ_men 就|jiù 吃|chī 生日|shēng_rì 蛋糕|dàn_gāo 。 爸爸|bà_ba 喜歡|xǐ_huān 吃|chī 巧克力|qiǎo_kè_lì ， 所以|suǒ_yǐ 我們|wǒ_men 買|mǎi 巧克力|qiǎo_kè_lì 口味|kǒu_wèi 的|de 蛋糕|dàn_gāo 。 雖然|suī_rán 已經|yǐ_jīng 吃了|chī_le 很多|hěn_duō 東西|dōng_xi ， 可是|kě_shì 我|wǒ 還是|hái_shi 吃了|chī_le 一大塊|yí_dà_kuài 蛋糕|dàn_gāo ， 甜甜的|tián_tián_de 真|zhēn 好吃|hǎo_chī ！'),
         en:"As soon as we finished eating, we had birthday cake. Dad likes chocolate, so we bought a chocolate cake. Although I had already eaten a lot, I still ate a big piece of cake — sweet and so tasty!"}
      ],
      qs:[
@@ -4610,7 +4610,7 @@ function buildQ3deep(QA){
         en:'Yesterday was Monday, February 24th. In Chinese class, the teacher treated us to Taiwanese snacks. We used chopsticks to eat fried rice noodles, braised pork rice and beef noodles.'},
        {tk:T('炒米粉|chǎo_mǐ_fěn 裡|lǐ 有|yǒu 綠綠的|lǜ_lǜ_de 青菜|qīng_cài 和|hé 長長的|cháng_cháng_de 米粉|mǐ_fěn ， 雖然|suī_rán 看起來|kàn_qǐ_lái 不太|bú_tài 好吃|hǎo_chī ， 可是|kě_shì 吃起來|chī_qǐ_lái 又|yòu 香|xiāng 又|yòu 美味|měi_wèi ， 我|wǒ 吃了|chī_le 兩盤|liǎng_pán 炒米粉|chǎo_mǐ_fěn 。'),
         en:"The fried rice noodles had green vegetables and long rice noodles. Although they didn't look very tasty, they tasted fragrant and delicious — I ate two plates!"},
-       {tk:T('滷肉飯|lǔ_ròu_fàn 吃起來|chī_qǐ_lái 有點|yǒu_diǎn 鹹|xián ， 但是|dàn_shì 很|hěn 香|xiāng 。 我|wǒ 不太|bú_tài 喜歡|xǐ_huan 吃|chī 牛肉麵|niú_ròu_miàn ， 因為|yīn_wèi 牛肉麵|niú_ròu_miàn 吃起來|chī_qǐ_lái 燙燙的|tàng_tàng_de 、 辣辣的|là_là_de 。'),
+       {tk:T('滷肉飯|lǔ_ròu_fàn 吃起來|chī_qǐ_lái 有點|yǒu_diǎn 鹹|xián ， 但是|dàn_shì 很|hěn 香|xiāng 。 我|wǒ 不太|bú_tài 喜歡|xǐ_huān 吃|chī 牛肉麵|niú_ròu_miàn ， 因為|yīn_wèi 牛肉麵|niú_ròu_miàn 吃起來|chī_qǐ_lái 燙燙的|tàng_tàng_de 、 辣辣的|là_là_de 。'),
         en:"The braised pork rice tasted a little salty, but very fragrant. I don't really like beef noodles, because they taste hot and spicy."}
      ],
      qs:[
@@ -4624,7 +4624,7 @@ function buildQ3deep(QA){
         model:T('炒米粉|chǎo_mǐ_fěn 裡|lǐ 有|yǒu 綠綠的|lǜ_lǜ_de 青菜|qīng_cài 和|hé 長長的|cháng_cháng_de 米粉|mǐ_fěn 。')},
        {type:'find', p:3, q:T('滷肉飯|lǔ_ròu_fàn 吃起來|chī_qǐ_lái 怎麼樣|zěn_me_yàng ？'), en:'How does braised pork rice taste?', kw:[['鹹'],['香']],
         model:T('滷肉飯|lǔ_ròu_fàn 吃起來|chī_qǐ_lái 有點|yǒu_diǎn 鹹|xián ， 但是|dàn_shì 很|hěn 香|xiāng 。')},
-       {type:'think', p:3, q:T('他|tā 為什麼|wèi_shén_me 不太|bú_tài 喜歡|xǐ_huan 吃|chī 牛肉麵|niú_ròu_miàn ？'), en:"Why doesn't he really like beef noodles?", kw:[['燙'],['辣']],
+       {type:'think', p:3, q:T('他|tā 為什麼|wèi_shén_me 不太|bú_tài 喜歡|xǐ_huān 吃|chī 牛肉麵|niú_ròu_miàn ？'), en:"Why doesn't he really like beef noodles?", kw:[['燙'],['辣']],
         model:T('因為|yīn_wèi 牛肉麵|niú_ròu_miàn 吃起來|chī_qǐ_lái 燙燙的|tàng_tàng_de 、 辣辣的|là_là_de 。')},
        {type:'you', q:T('你|nǐ 吃過|chī_guo 什麼|shén_me 台灣|Tái_wān 小吃|xiǎo_chī ？ 吃起來|chī_qǐ_lái 怎麼樣|zěn_me_yàng ？'), en:'What Taiwanese snacks have you tried? How did they taste?', kw:[['小籠包','牛肉麵','臭豆腐','滷肉飯','奶茶','鳳梨酥','水餃','米粉','吃過','吃'],['起來','好吃','香','甜','辣','鹹','美味']],
         model:T('我|wǒ 吃過|chī_guo 小籠包|xiǎo_lóng_bāo ， 小籠包|xiǎo_lóng_bāo 吃起來|chī_qǐ_lái 燙燙的|tàng_tàng_de ， 可是|kě_shì 很|hěn 好吃|hǎo_chī 。')}
@@ -4668,7 +4668,7 @@ function buildQ3deep(QA){
 
   /* ---------- Level 7：小偵探 ---------- */
   const DETECT = [
-    {id:'q3d1', no:/吃珍珠|吃奶茶/, rule:'verb', toks:['我|wǒ','喜歡|xǐ_huan','吃|chī','珍珠奶茶|zhēn_zhū_nǎi_chá','。'], bad:[2], fix:['我喜歡喝珍珠奶茶。'],
+    {id:'q3d1', no:/吃珍珠|吃奶茶/, rule:'verb', toks:['我|wǒ','喜歡|xǐ_huān','吃|chī','珍珠奶茶|zhēn_zhū_nǎi_chá','。'], bad:[2], fix:['我喜歡喝珍珠奶茶。'],
      why:'珍珠奶茶是飲料，要用「喝」：喝珍珠奶茶。', whyEn:'Bubble tea is a drink, so use 喝.'},
     {id:'q3d2', no:/喝炒飯/, rule:'verb', toks:['你|nǐ','要|yào','喝|hē','炒飯|chǎo_fàn','嗎|ma','？'], bad:[2], fix:['你要吃炒飯嗎？'],
      why:'炒飯是用「吃」的，不是「喝」：吃炒飯。', whyEn:'Fried rice is eaten: 吃炒飯.'},
@@ -4744,18 +4744,18 @@ function buildQ3deep(QA){
     ['Q3','Q','你|nǐ 要|yào 大碗的|dà_wǎn_de 還是|hái_shi 小碗的|xiǎo_wǎn_de ？',['還是'],'Big bowl or small bowl?'],
     ['Q4','Q','{S} {SV} 怎麼樣|zěn_me_yàng ？',['起來','怎麼樣'],'How does … taste?'],
     ['Q5','Q','你|nǐ 要|yào 喝|hē 什麼|shén_me 飲料|yǐn_liào ？',['飲料'],'What would you like to drink?'],
-    ['Q6','Q','你|nǐ 喜歡|xǐ_huan {V} {S} 嗎|ma ？',['喜歡','嗎'],'Do you like …?'],
+    ['Q6','Q','你|nǐ 喜歡|xǐ_huān {V} {S} 嗎|ma ？',['喜歡','嗎'],'Do you like …?'],
     ['Q7','Q','一共|yí_gòng 多少錢|duō_shao_qián ？',['多少錢'],'How much in total?'],
     ['A1','A','我|wǒ 要|yào 點|diǎn {S} 。',['點'],"I'd like to order …"],
     ['A2','A','請給我|qǐng_gěi_wǒ {S} ， 謝謝|xiè_xie 。',['請給我'],'Please give me …, thanks.'],
     ['A3','A','大碗的|dà_wǎn_de ， 謝謝|xiè_xie 。',['大碗'],'A big bowl, thanks.'],
     ['A4','A','{S} {SV} 又|yòu 香|xiāng 又|yòu 好吃|hǎo_chī 。',['起來','又'],'… tastes fragrant and delicious.'],
     ['A5','A','{S} {SV} 甜甜的|tián_tián_de 。',['起來','甜'],'… tastes sweet.'],
-    ['A6','A','我|wǒ 最|zuì 喜歡|xǐ_huan {V} {S} 。',['最喜歡'],'I like … the most.'],
-    ['A7','A','我|wǒ 不太|bú_tài 喜歡|xǐ_huan {V} {S} 。',['不太喜歡'],"I don't really like …"],
+    ['A6','A','我|wǒ 最|zuì 喜歡|xǐ_huān {V} {S} 。',['最喜歡'],'I like … the most.'],
+    ['A7','A','我|wǒ 不太|bú_tài 喜歡|xǐ_huān {V} {S} 。',['不太喜歡'],"I don't really like …"],
     ['R1','R','因為|yīn_wèi {S} 很|hěn 好吃|hǎo_chī 。',['因為'],'Because … is tasty.'],
     ['R2','R','雖然|suī_rán {S} 有一點|yǒu_yì_diǎn 辣|là ， 可是|kě_shì 很|hěn 好吃|hǎo_chī 。',['雖然','可是'],"Although … is a little spicy, it's tasty."],
-    ['R3','R','{S} 太|tài 好吃|hǎo_chī 了|le ， 所以|suǒ_yǐ 我|wǒ 很|hěn 喜歡|xǐ_huan 。',['所以'],"… is so good, so I like it a lot."],
+    ['R3','R','{S} 太|tài 好吃|hǎo_chī 了|le ， 所以|suǒ_yǐ 我|wǒ 很|hěn 喜歡|xǐ_huān 。',['所以'],"… is so good, so I like it a lot."],
     ['R4','R','我們|wǒ_men 的|de {S} 很|hěn 有名|yǒu_míng 。',['有名'],'Our … is famous.'],
     ['E1','E','真的嗎|zhēn_de_ma ？',['真的'],'Really?'],
     ['E2','E','聽起來|tīng_qǐ_lái 很|hěn 不錯|bú_cuò ！',['聽起來'],'Sounds good!'],
