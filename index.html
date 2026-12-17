@@ -2712,14 +2712,23 @@ function viewLR(){
     wheels().forEach(w=>{ const it=shown(w), el=$('#box-'+w.k); if(!el) return;
       el.innerHTML = has() ? `<div class="lrhz">${ruby([W(it.h,it.py)])}</div><div class="en lren">${esc(it.en)}</div>` : '<div class="lrhz">？</div>'; });
   }
+  /* 抽籤袋：每個選項都輪過一次才會重複（不會一直集中在同一個）；袋子存在這台電腦 */
+  function lrDraw(w){
+    const labs=[...new Set(w.items.map(x=>x.h))];               // 重複的格子（例如「點了」有兩格）算同一個選項
+    S.bags=S.bags||{}; const key=UNIT+'_'+w.k; let bag=(S.bags[key]||[]).filter(h=>labs.includes(h));
+    const prev=w.items[pick[w.k]]?.h;
+    if(!bag.length){ bag=shuffle(labs); if(bag.length>1 && bag[0]===prev) bag.push(bag.shift()); }   // 新的一輪不要馬上重複上一個
+    const h=bag.shift(); S.bags[key]=bag;
+    const cand=w.items.map((x,j)=>x.h===h?j:-1).filter(j=>j>=0);
+    return cand[Math.floor(Math.random()*cand.length)];
+  }
   function spin(){
     if(spinning) return;
     const ws=wheels().filter(w=>!S.locks[w.k]);
     if(!ws.length){ toast('全部都鎖住了！先打開一個 🔓 All wheels are locked!'); return; }
     spinning=true; stopAll(); $('#spin').disabled=true;
     ws.forEach((w,j)=>{
-      const n=w.items.length, a=360/n; let i=Math.floor(Math.random()*n);
-      if(n>1 && i===pick[w.k]) i=(i+1+Math.floor(Math.random()*(n-1)))%n;
+      const n=w.items.length, a=360/n, i=lrDraw(w);
       pick[w.k]=i;
       const jit=(Math.random()-.5)*a*0.6, target=-((i+.5)*a)+jit;
       const cur=rot[w.k], next = cur + 360*4 + (((target-cur)%360)+360)%360;   // 順時針至少轉四圈，停在選到的那一格
